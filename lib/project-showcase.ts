@@ -137,6 +137,20 @@ export const projectShowcases: Record<string, ProjectShowcase> = {
       { label: 'VERIFY / 검증', stage: '기여 범위', title: '개인 역할을 운영 보조로 한정해 기록했습니다.', description: '모듈 단독 설계나 다른 개발자의 성능 개선을 개인 성과로 포함하지 않습니다.' }
     ]
   },
+  'shelter-survival': {
+    tag: '규칙 먼저 · 폰 게임',
+    meta: 'PERSONAL PROJECT / 2D WEB GAME',
+    role: '게임 설계 · 규칙 엔진 · Phaser 화면 · 그림 프롬프트',
+    media: [
+      { src: '/shelter-survival/images/play.png', label: '개발 중 화면 / 폰 세로', description: '임시 그림 단계(S1)의 실제 게임 화면입니다. 꾸미기 그림은 아직 들어가지 않았습니다.' }
+    ],
+    flow: [
+      { label: 'PROBLEM / 배경', stage: '규칙과 그림', title: '규칙은 자주 바뀌는데 그림은 비쌌습니다.', description: '규칙이 바뀔 때마다 이미 만든 그림과 화면을 버리게 되는 구조였습니다.' },
+      { label: 'CHOICE / 선택', stage: '만드는 순서', title: '규칙을 먼저, 그림은 나중에 만들었습니다.', description: '규칙을 화면 없이 테스트로 완성한 뒤 임시 그림 화면으로 해보고, 쓸 그림만 만들기로 했습니다.' },
+      { label: 'BUILD / 구현', stage: '규칙과 화면', title: '테스트 539개 위에 Phaser 화면과 프롬프트 그림을 붙였습니다.', description: '여러 명이 같은 상태를 공유하는 규칙 엔진에 기준 그림 1장과 2×2 프롬프트로 만든 그림을 넣었습니다.' },
+      { label: 'VERIFY / 검증', stage: '폰 화면', title: '폰 크기 화면에서 직접 눌러 확인하고 있습니다.', description: '아이들이 직접 해본 피드백은 아직 받지 않았고, 공개 직전 단계에서 받을 예정입니다.' }
+    ]
+  },
   'zone-survival': {
     tag: '게임 규칙과 검증',
     meta: 'PERSONAL PROJECT / GAME SIMULATION',
