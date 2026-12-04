@@ -172,7 +172,7 @@ WHERE id = ?
   AND version = ?;
 ```
 
-다른 트랜잭션이 먼저 version을 바꿨다면 변경 행이 없으므로 충돌이다. Jakarta Persistence 명세는 이때 `OptimisticLockException`을 발생시키도록 규정한다. Spring에서 변환되는 실제 예외 타입과 시점은 통합 테스트로 확인하는 것이 안전하다. [Jakarta Persistence `@Version`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/version)
+다른 트랜잭션이 먼저 version을 바꿨다면 변경 행이 없으므로 충돌이다. Jakarta Persistence 명세는 이때 `OptimisticLockException`을 발생시키도록 규정한다. Spring에서 변환되는 실제 예외 타입과 시점은 통합 테스트로 확인하는 것이 안전하다. [Jakarta Persistence `@Version`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Version.html)
 
 충돌한 트랜잭션은 rollback 대상이므로 **새 트랜잭션**에서 최신 재고를 다시 읽고 조건을 다시 검사한다. 이전에 읽은 값을 재사용하지 않는다. 재시도를 조정하는 바깥 서비스와 실제 차감 트랜잭션을 분리하면 시도마다 새 트랜잭션을 쓸 수 있다. 최대 횟수, 대기 정책과 대상 예외를 코드에 분명히 둔다.
 
@@ -220,7 +220,7 @@ PromptHub는 디지털 상품이라 재고 차감이 없다. 같은 구조는 �
 - [PostgreSQL 18 Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
 - [PostgreSQL 18 Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html)
 - [Spring Data JPA Locking](https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html)
-- [Jakarta Persistence `@Version`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/version)
+- [Jakarta Persistence `@Version`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Version.html)
 - [Jakarta EE의 Entity Locking 안내](https://jakarta.ee/learn/docs/jakartaee-tutorial/current/persist/persistence-locking/persistence-locking.html)
 - [Redis `INCR`](https://redis.io/docs/latest/commands/incr/)
 - [Redis Distributed Locks](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/)

@@ -28,7 +28,7 @@ draft: false
 두 번째 재시도  A B C D E → 외부 서비스: 5번 추가
 ```
 
-모두 실패해 최초 포함 총3번까지 시도했다면 5×3=15번이다. 원래 다섯 요청이 세 배의 호출을 만들었다. 과부하로 느린 상대에게 재시도까지 몰리면 회복을 방해할 수 있다. [재시도 제한 원칙](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_mitigate_interaction_failure_limit_retries.html)
+모두 실패해 최초 포함 총3번까지 시도했다면 5×3=15번이다. 원래 다섯 요청이 세 배의 호출을 만들었다. 과부하로 느린 상대에게 재시도까지 몰리면 회복을 방해할 수 있다. [재시도 제한 원칙](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_limit_retries.html)
 
 ## 02 · 기다리는 시간을 두고, 길어지면 더 기다린다
 
