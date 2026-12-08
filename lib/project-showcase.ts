@@ -137,6 +137,22 @@ export const projectShowcases: Record<string, ProjectShowcase> = {
       { label: 'VERIFY / 검증', stage: '기여 범위', title: '개인 역할을 운영 보조로 한정해 기록했습니다.', description: '모듈 단독 설계나 다른 개발자의 성능 개선을 개인 성과로 포함하지 않습니다.' }
     ]
   },
+  'id-verify-friction': {
+    tag: '인증 기획 · 규칙표',
+    meta: 'PERSONAL PROJECT / SERVICE PLANNING',
+    role: '서비스 기획 · 규칙 설계 · 데이터 분석 · 시연 화면',
+    media: [
+      { src: '/id-verify-friction/images/normal.png', label: '시연 화면 / 신호 없는 고객', description: '공개 시연 화면입니다. 위험 신호가 없으면 기본과 같은 2단계로 끝납니다.' },
+      { src: '/id-verify-friction/images/phone-changed.png', label: '시연 화면 / 휴대폰을 막 바꾼 고객', description: '휴대폰을 의심하는 신호 두 개를 확인 하나로 묶고, 휴대폰이 아닌 경로로 확인합니다. 상담원까지 가지 않습니다.' },
+      { src: '/id-verify-friction/images/pasted-again.png', label: '시연 화면 / 주민등록번호를 다시 붙여넣은 고객', description: '도용 의심 신호라 이유를 밝히지 않고 보호 문구만 보여 주며, 같은 행동을 반복하면 상담원 영상통화로 갑니다.' }
+    ],
+    flow: [
+      { label: 'PROBLEM / 배경', stage: '같은 확인 단계', title: '정상 고객과 의심 시도가 같은 단계를 거쳤습니다.', description: '빛 반사로 신분증을 여러 번 다시 찍는 고객과 남의 명의로 개통한 휴대폰으로 계좌를 열려는 시도가 같은 확인을 통과합니다.' },
+      { label: 'CHOICE / 선택', stage: '규칙표', title: '점수를 더하지 않고 신호마다 대응을 정했습니다.', description: '상담원 확인은 세 경우로만 열고, 추가 확인은 의심받는 경로와 다른 경로로 하도록 정했습니다.' },
+      { label: 'BUILD / 구현', stage: '시연 화면', title: '규칙 코드가 고객 유형마다 경로를 계산합니다.', description: '신호표와 경로 결정, 고객 안내 문구를 JavaScript 규칙으로 만들고 고객 유형 6개를 눌러 보는 화면에 붙였습니다.' },
+      { label: 'VERIFY / 검증', stage: '테스트와 근거', title: '규칙은 테스트로, 근거는 공개 데이터로 확인했습니다.', description: '규칙 테스트 16개가 통과합니다. 실제 은행 인증 기록과 사용자 조사는 없어 신호별 효과는 검증하지 못했습니다.' }
+    ]
+  },
   'shelter-survival': {
     tag: '규칙 먼저 · 폰 게임',
     meta: 'PERSONAL PROJECT / 2D WEB GAME',
