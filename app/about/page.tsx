@@ -25,7 +25,7 @@ export default function AboutPage() {
         </div>
         <div>
           <h1>맡은 일은 끝까지 책임지고,<br />결정한 이유를 남기는 개발자</h1>
-          <p>Java와 Spring으로 실무 2년 6개월을 일했습니다. 서버를 중심으로 화면과 데이터, 배포까지 직접 만들고, 실제로 쓴 사람들의 요청을 보고 고쳐 왔습니다.</p>
+          <p>풀스택 웹 개발자로 실무 2년 6개월을 일했습니다. 서버를 중심으로 화면과 데이터, 배포까지 직접 만들고, 실제로 쓴 사람들의 요청을 보고 고쳐 왔습니다.</p>
           <div className="about-actions">
             <a className="study-button" href={`mailto:${about.email}`}>이메일 보내기</a>
             <Link className="study-button study-button-plain" href="/resume/backend">이력서 보기</Link>

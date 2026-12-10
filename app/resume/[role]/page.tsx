@@ -47,8 +47,8 @@ export default async function ResumeRolePage({ params }: { params: Promise<{ rol
       <p className="resume-contact">{contacts}</p>
 
       <dl className="resume-stats">
-        <div><dt>Java·Spring 실무, 정규직 2곳</dt><dd>2년 6개월</dd></div>
-        <div><dt>실제로 쓰인 서비스</dt><dd>3개</dd></div>
+        <div><dt>풀스택 웹 개발 실무, 정규직 2곳</dt><dd>2년 6개월</dd></div>
+        <div><dt>실제로 쓰인 서비스</dt><dd>5개</dd></div>
         <div><dt>프로젝트</dt><dd>{getAllProjects().length}개</dd></div>
       </dl>
 
