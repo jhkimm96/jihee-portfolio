@@ -5,7 +5,8 @@ import { getAbout } from '@/lib/content-data'
 
 const footerNav = [
   { href: '/projects', label: '프로젝트' },
-  { href: '/study', label: '기술 노트' },
+  { href: '/engineering', label: '기록' },
+  { href: '/study', label: '공부' },
   { href: '/about', label: '소개' },
   { href: '/resume', label: '이력서' }
 ]

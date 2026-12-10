@@ -1,4 +1,14 @@
+import { RECORD_TYPES, type RecordTypeKey } from './record-types'
+
 export type ProjectStatus = 'live' | 'archived' | 'github-only'
+
+export const PROJECT_SECTIONS = ['featured', 'work', 'game', 'other'] as const
+
+export type ProjectSection = (typeof PROJECT_SECTIONS)[number]
+
+export type WorkChange = { when: string; problem: string; problemDetail: string; change: string; changeDetail: string }
+
+export type TechReason = { choice: string; reason: string }
 
 export type ProjectEntry = {
   slug: string
@@ -8,9 +18,12 @@ export type ProjectEntry = {
   team: string
   role: string
   highlight: string
-  caseProblem?: string
-  caseDecision?: string
-  caseResult?: string
+  caseProblem: string
+  caseDecision: string
+  caseResult: string
+  usedBy?: string
+  workChanges?: WorkChange[]
+  techReasons?: TechReason[]
   responsibility: string
   contributions: string[]
   stack: string[]
@@ -19,7 +32,8 @@ export type ProjectEntry = {
   status: ProjectStatus
   statusNote: string
   thumbnail?: string
-  featured: boolean
+  section: ProjectSection
+  order: number
   content: string
 }
 
@@ -159,6 +173,8 @@ export type ResumeVariantEntry = {
   slug: string
   label: string
   order: number
+  hidden: boolean
+  strengths: { title: string; text: string }[]
   headline?: string
   summary: string
   skills?: ResumeSkillGroup[]
@@ -167,9 +183,35 @@ export type ResumeVariantEntry = {
 
 export function sortProjects(projects: ProjectEntry[]): ProjectEntry[] {
   return [...projects].sort((a, b) => {
-    if (a.featured !== b.featured) return a.featured ? -1 : 1
-    return b.period.localeCompare(a.period)
+    const sectionGap = PROJECT_SECTIONS.indexOf(a.section) - PROJECT_SECTIONS.indexOf(b.section)
+    return sectionGap || a.order - b.order || b.period.localeCompare(a.period)
   })
+}
+
+export function groupProjectsBySection(projects: ProjectEntry[]): { section: ProjectSection; projects: ProjectEntry[] }[] {
+  const sorted = sortProjects(projects)
+  return PROJECT_SECTIONS
+    .map((section) => ({ section, projects: sorted.filter((project) => project.section === section) }))
+    .filter((group) => group.projects.length > 0)
+}
+
+export function getAdjacentProjects(projects: ProjectEntry[], slug: string): { previous?: ProjectEntry; next?: ProjectEntry } {
+  const sorted = sortProjects(projects)
+  const index = sorted.findIndex((project) => project.slug === slug)
+  return { previous: sorted[index - 1], next: sorted[index + 1] }
+}
+
+type RecordSource = { slug: string; project: string; title: string; date: string; draft: boolean }
+
+export type ProjectRecord = { type: RecordTypeKey; href: string; title: string; date: string }
+
+export function mergeProjectRecords(sources: Record<RecordTypeKey, RecordSource[]>, projectSlug: string): ProjectRecord[] {
+  const records = RECORD_TYPES.flatMap(({ key, href }) =>
+    publishedOnly(sources[key])
+      .filter((entry) => entry.project === projectSlug)
+      .map((entry) => ({ type: key, href: `${href}/${entry.slug}`, title: entry.title, date: entry.date }))
+  )
+  return sortByDateDesc(records)
 }
 
 export function findProjectBySlug(projects: ProjectEntry[], slug: string): ProjectEntry | undefined {

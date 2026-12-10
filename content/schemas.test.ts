@@ -24,7 +24,11 @@ describe('projectFrontmatterSchema', () => {
       stack: ['Spring Boot', 'MySQL'],
       github: 'https://github.com/example/prompthub',
       status: 'archived',
-      statusNote: 'AWS 운영 기간 종료로 현재 서버 중단'
+      statusNote: 'AWS 운영 기간 종료로 현재 서버 중단',
+      caseProblem: '문제',
+      caseDecision: '한 일',
+      caseResult: '결과',
+      section: 'featured'
     })
     expect(result.success).toBe(true)
   })
@@ -73,7 +77,11 @@ describe('projectFrontmatterSchema', () => {
       github: 'https://github.com/example/career-link',
       demo: 'https://career-link.example.com',
       status: 'live',
-      statusNote: '운영 중'
+      statusNote: '운영 중',
+      caseProblem: '문제',
+      caseDecision: '한 일',
+      caseResult: '결과',
+      section: 'featured'
     })
     expect(result.success).toBe(true)
   })

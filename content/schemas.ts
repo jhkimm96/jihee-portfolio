@@ -1,5 +1,5 @@
 import { s } from 'velite'
-import { QUALITY_CATEGORIES } from '../lib/content'
+import { PROJECT_SECTIONS, QUALITY_CATEGORIES } from '../lib/content'
 
 export { QUALITY_CATEGORIES }
 
@@ -10,9 +10,22 @@ export const projectFrontmatterSchema = s.object({
   team: s.string(),
   role: s.string(),
   highlight: s.string(),
-  caseProblem: s.string().optional(),
-  caseDecision: s.string().optional(),
-  caseResult: s.string().optional(),
+  caseProblem: s.string(),
+  caseDecision: s.string(),
+  caseResult: s.string(),
+  usedBy: s.string().optional(),
+  workChanges: s
+    .array(
+      s.object({
+        when: s.string(),
+        problem: s.string(),
+        problemDetail: s.string(),
+        change: s.string(),
+        changeDetail: s.string()
+      })
+    )
+    .optional(),
+  techReasons: s.array(s.object({ choice: s.string(), reason: s.string() })).optional(),
   responsibility: s.string(),
   contributions: s.array(s.string()).min(1),
   stack: s.array(s.string()),
@@ -21,7 +34,9 @@ export const projectFrontmatterSchema = s.object({
   status: s.enum(['live', 'archived', 'github-only']),
   statusNote: s.string(),
   thumbnail: s.string().optional(),
-  featured: s.boolean().default(false)
+  // 필수라서 새 프로젝트는 어느 묶음에 놓을지 정해야 빌드된다.
+  section: s.enum(PROJECT_SECTIONS),
+  order: s.number().default(99)
 })
 
 export const troubleshootingFrontmatterSchema = s.object({
@@ -137,6 +152,9 @@ const resumePickSchema = s.object({
 export const resumeVariantFrontmatterSchema = s.object({
   label: s.string(),
   order: s.number().default(0),
+  // 예전 주소는 열리지만 이력서 탭에는 보이지 않는다.
+  hidden: s.boolean().default(false),
+  strengths: s.array(s.object({ title: s.string(), text: s.string() })).default([]),
   headline: s.string().optional(),
   summary: s.string(),
   skills: s
@@ -170,6 +188,9 @@ export const resumeFrontmatterSchema = s.object({
       highlights: s.array(s.string()).optional()
     })
   ),
+  projects: s
+    .array(s.object({ slug: s.string(), title: s.string(), period: s.string(), team: s.string(), text: s.string() }))
+    .default([]),
   education: s.array(
     s.object({
       school: s.string(),

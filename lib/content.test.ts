@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   sortProjects,
+  groupProjectsBySection,
+  getAdjacentProjects,
+  mergeProjectRecords,
   findProjectBySlug,
   publishedOnly,
   sortByDateDesc,
@@ -32,23 +35,65 @@ const project = (overrides: Partial<ProjectEntry>): ProjectEntry => ({
   github: 'https://github.com/example/demo',
   status: 'archived',
   statusNote: '',
-  featured: false,
+  section: 'other',
+  order: 99,
+  caseProblem: '',
+  caseDecision: '',
+  caseResult: '',
   content: '',
   ...overrides
 })
 
-describe('sortProjects', () => {
-  it('puts featured projects first', () => {
-    const projects = [project({ slug: 'a', featured: false }), project({ slug: 'b', featured: true })]
-    expect(sortProjects(projects).map((p) => p.slug)).toEqual(['b', 'a'])
+describe('groupProjectsBySection', () => {
+  const projects = [
+    project({ slug: 'game', section: 'game' }),
+    project({ slug: 'old-work', section: 'work', order: 2 }),
+    project({ slug: 'main', section: 'featured' }),
+    project({ slug: 'first-work', section: 'work', order: 1 })
+  ]
+
+  it('대표, 실무, 게임 순서로 나누고 각 묶음은 정한 차례로 놓는다', () => {
+    expect(groupProjectsBySection(projects).map((group) => [group.section, group.projects.map((entry) => entry.slug)])).toEqual([
+      ['featured', ['main']],
+      ['work', ['first-work', 'old-work']],
+      ['game', ['game']]
+    ])
   })
 
-  it('sorts non-featured projects by period descending', () => {
-    const projects = [
-      project({ slug: 'old', period: '2025.01 - 2025.02' }),
-      project({ slug: 'new', period: '2026.01 - 2026.02' })
-    ]
-    expect(sortProjects(projects).map((p) => p.slug)).toEqual(['new', 'old'])
+  it('차례가 같으면 최근 프로젝트를 먼저 놓는다', () => {
+    const sameOrder = [project({ slug: 'old', period: '2025.01' }), project({ slug: 'new', period: '2026.01' })]
+    expect(sortProjects(sameOrder).map((entry) => entry.slug)).toEqual(['new', 'old'])
+  })
+})
+
+describe('getAdjacentProjects', () => {
+  const projects = [project({ slug: 'a', order: 1 }), project({ slug: 'b', order: 2 }), project({ slug: 'c', order: 3 })]
+
+  it('첫 프로젝트에는 이전이, 마지막 프로젝트에는 다음이 없다', () => {
+    expect(getAdjacentProjects(projects, 'a').previous).toBeUndefined()
+    expect(getAdjacentProjects(projects, 'c').next).toBeUndefined()
+  })
+
+  it('가운데 프로젝트는 앞뒤 프로젝트를 모두 찾는다', () => {
+    const { previous, next } = getAdjacentProjects(projects, 'b')
+    expect([previous?.slug, next?.slug]).toEqual(['a', 'c'])
+  })
+})
+
+describe('mergeProjectRecords', () => {
+  it('한 프로젝트의 서로 다른 기록을 최신순으로 합친다', () => {
+    const entry = (slug: string, date: string) => ({ slug, date, title: slug, project: 'demo', draft: false })
+    const records = mergeProjectRecords({
+      troubleshooting: [entry('demo/t', '2026-01-01')],
+      decisions: [entry('demo/d', '2026-03-01')],
+      reviews: [entry('demo/r', '2026-02-01'), { ...entry('other/r', '2026-04-01'), project: 'other' }],
+      quality: [{ ...entry('demo/q', '2026-05-01'), draft: true }]
+    }, 'demo')
+    expect(records.map((record) => [record.type, record.href])).toEqual([
+      ['decisions', '/decisions/demo/d'],
+      ['reviews', '/reviews/demo/r'],
+      ['troubleshooting', '/troubleshooting/demo/t']
+    ])
   })
 })
 

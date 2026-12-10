@@ -1,35 +1,34 @@
 import type { Metadata } from 'next'
-import { PageHeader, EmptyState } from '@/components/page-header'
+import { PageHeader } from '@/components/page-header'
 import { ProjectCard } from '@/components/project-card'
-import { getAllProjects } from '@/lib/content-data'
+import type { ProjectSection } from '@/lib/content'
+import { getProjectSections } from '@/lib/content-data'
+import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
-  title: 'Projects',
-  description: '설계와 구현을 맡은 백엔드 프로젝트 모음입니다.'
+  title: '프로젝트',
+  description: '대표 프로젝트와 실무 프로젝트, 직접 만든 게임을 모았습니다.'
+}
+
+const sectionTitles: Record<ProjectSection, { title: string; note?: string }> = {
+  featured: { title: '대표 프로젝트' },
+  work: { title: '실무 프로젝트', note: '실제 화면은 공개할 수 없어 설명 그림으로 보여 줍니다' },
+  game: { title: '게임' },
+  other: { title: '그 밖의 프로젝트' }
 }
 
 export default function ProjectsPage() {
-  const projects = getAllProjects()
-
   return (
-    <div className="ink-signal-page ink-signal-projects mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <PageHeader
-        title="Projects"
-        description="실무와 팀 프로젝트에서 만든 서비스, 맡은 범위, 해결한 문제를 한눈에 살펴보세요."
-        count={projects.length}
-      />
-
-      {projects.length === 0 ? (
-        <div className="mt-8">
-          <EmptyState message="아직 등록된 프로젝트가 없습니다." />
-        </div>
-      ) : (
-        <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2">
-          {projects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
-          ))}
-        </div>
-      )}
+    <div className="ink-signal-page mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <PageHeader title="프로젝트" />
+      {getProjectSections().map(({ section, projects }) => (
+        <section key={section} className="page-section" aria-labelledby={`projects-${section}`}>
+          <h2 id={`projects-${section}`}>{sectionTitles[section].title} <small>{sectionTitles[section].note}</small></h2>
+          <div className={cn('project-grid', section === 'work' && 'project-grid-small')}>
+            {projects.map((project) => <ProjectCard key={project.slug} project={project} />)}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }

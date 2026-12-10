@@ -22,10 +22,11 @@ interface PostArticleProps {
     next?: { href: string; title: string }
   }
   banner?: React.ReactNode
+  afterContent?: React.ReactNode
   studyCategories?: { category: string; count: number }[]
 }
 
-export function PostArticle({ backHref, backLabel, title, date, updatedAt, content, tags, badges, banner, related, studyGuide, studyCategories }: PostArticleProps) {
+export function PostArticle({ backHref, backLabel, title, date, updatedAt, content, tags, badges, banner, afterContent, related, studyGuide, studyCategories }: PostArticleProps) {
   const tableOfContents = studyCategories
     ? Array.from(content.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)).map((match) => ({ id: match[2], title: match[3].replace(/<[^>]*>/g, '') }))
     : []
@@ -115,6 +116,8 @@ export function PostArticle({ backHref, backLabel, title, date, updatedAt, conte
         </aside> : null}
       </div> : <article className="mt-8"><Markdown content={content} /></article>}
 
+      {afterContent}
+
       {related && related.length > 0 ? (
         <aside className="mt-10 border-t border-border pt-6" aria-labelledby="related-notes-title">
           <h2 id="related-notes-title" className="text-sm font-semibold">관련 노트</h2>
@@ -132,13 +135,13 @@ export function PostArticle({ backHref, backLabel, title, date, updatedAt, conte
         <nav className="mt-8 grid gap-3 border-t border-border pt-6 sm:grid-cols-2" aria-label="학습 순서 탐색">
           {studyGuide.previous ? (
             <Link href={studyGuide.previous.href} className="rounded-lg border border-border p-3 text-sm text-muted-foreground transition-colors hover:border-brand/50 hover:text-foreground">
-              <span className="block text-xs text-brand">이전 Study</span>
+              <span className="block text-xs text-brand">이전 글</span>
               <span className="mt-1 block font-medium">← {studyGuide.previous.title}</span>
             </Link>
           ) : <div />}
           {studyGuide.next ? (
             <Link href={studyGuide.next.href} className="rounded-lg border border-border p-3 text-right text-sm text-muted-foreground transition-colors hover:border-brand/50 hover:text-foreground">
-              <span className="block text-xs text-brand">다음 Study</span>
+              <span className="block text-xs text-brand">다음 글</span>
               <span className="mt-1 block font-medium">{studyGuide.next.title} →</span>
             </Link>
           ) : null}

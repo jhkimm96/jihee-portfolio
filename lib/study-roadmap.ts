@@ -10,6 +10,10 @@ type RoadmapStudy = {
   prerequisites?: string[]
 }
 
+type DatedStudy = { date: string; updatedAt?: string }
+
+export type StudyReadState = 'unread' | 'updated' | 'read'
+
 export type StudyRoadmapContext<T extends RoadmapStudy> = {
   current: T
   prerequisites: T[]
@@ -54,10 +58,16 @@ export const studyRoadmap: StudyRoadmapTrack[] = [
     title: '정산과 배치',
     description: '거래와 기간을 정한 뒤 대사, 실패 재전송과 배치 재시작을 구분합니다.',
     categories: ['batch']
+  },
+  {
+    step: 7,
+    title: 'AI 이해와 활용',
+    description: 'AI 도구가 어떤 재료와 순서로 만들어지고 어떻게 쓰이는지 익힙니다.',
+    categories: ['ai']
   }
 ]
 
-// 카테고리 안에서는 발행일보다 선행 개념을 우선한다. 공개 로드맵에는 아래에 명시한 글만 표시한다.
+// 카테고리 안에서는 발행일보다 선행 개념을 우선한다. 여기 없는 글은 placeStudyPosts가 자리를 정한다.
 export const studyReadingOrder: Record<string, string[]> = {
   cs: [
     'index-inverted-index-and-indexing', 'composite-index-and-filesort',
@@ -78,7 +88,7 @@ export const studyReadingOrder: Record<string, string[]> = {
     'rate-limiting-request-budget', 'token-bucket-and-bucket4j',
     'redis-shared-rate-limit', 'http-retry-after-and-failure-response',
     'resilience-pattern-boundaries', 'utc-and-local-day-boundaries',
-    'sharding-design-decisions'
+    'load-test-shapes-and-tool-choice', 'sharding-design-decisions'
   ],
   jvm: [
     'java-code-reading-basics', 'java-primitive-and-reference-types',
@@ -131,7 +141,8 @@ export const studyReadingOrder: Record<string, string[]> = {
     'transaction-and-settlement-model', 'settlement-period-boundaries',
     'reconciliation-and-result-verification', 'failed-delivery-and-idempotent-retry',
     'job-step-and-restart-identity'
-  ]
+  ],
+  ai: ['recipe-and-restaurant-ai-tools']
 }
 
 export function orderStudyPosts<T extends { slug: string }>(posts: T[], category: string): T[] {
@@ -150,31 +161,46 @@ export function getStudyRoadmapSlugs(): string[] {
   )
 }
 
-export function getExplicitRoadmapPosts<T extends { slug: string }>(posts: T[]): T[] {
-  const postBySlug = new Map(posts.map((post) => [post.slug, post]))
+function placeTrackPosts<T extends RoadmapStudy>(posts: T[], track: StudyRoadmapTrack): T[] {
+  const orderedSlugs = track.categories.flatMap((category) =>
+    (studyReadingOrder[category] ?? []).map((slug) => `${category}/${slug}`)
+  )
+  const trackPosts = posts.filter((post) => track.categories.includes(post.slug.split('/')[0]))
+  const placed = orderedSlugs.flatMap((slug) => trackPosts.find((post) => post.slug === slug) ?? [])
 
-  return getStudyRoadmapSlugs()
-    .map((slug) => postBySlug.get(slug))
-    .filter((post): post is T => Boolean(post))
+  for (const post of trackPosts.filter((entry) => !orderedSlugs.includes(entry.slug))) {
+    const lastPrerequisite = placed.findLastIndex((entry) => post.prerequisites?.includes(entry.slug))
+    placed.splice(lastPrerequisite === -1 ? placed.length : lastPrerequisite + 1, 0, post)
+  }
+  return placed
 }
 
-export function getTrackRoadmapPosts<T extends { slug: string }>(
-  posts: T[],
-  track: StudyRoadmapTrack
-): T[] {
-  const postBySlug = new Map(posts.map((post) => [post.slug, post]))
+/** 모든 글을 단계에 놓는다. 주제에 맞는 단계가 없는 글은 unplaced로 돌려준다. */
+export function placeStudyPosts<T extends RoadmapStudy>(posts: T[]): {
+  steps: { track: StudyRoadmapTrack; posts: T[] }[]
+  unplaced: T[]
+} {
+  const steps = studyRoadmap.map((track) => ({ track, posts: placeTrackPosts(posts, track) }))
+  const placedSlugs = new Set(steps.flatMap((step) => step.posts.map((post) => post.slug)))
+  return { steps, unplaced: posts.filter((post) => !placedSlugs.has(post.slug)) }
+}
 
-  return track.categories
-    .flatMap((category) => (studyReadingOrder[category] ?? []).map((slug) => `${category}/${slug}`))
-    .map((slug) => postBySlug.get(slug))
-    .filter((post): post is T => Boolean(post))
+const lastChanged = (post: DatedStudy) => post.updatedAt ?? post.date
+
+export function sortByRecentChange<T extends DatedStudy>(posts: T[]): T[] {
+  return [...posts].sort((left, right) => lastChanged(right).localeCompare(lastChanged(left)))
+}
+
+export function studyReadState(post: DatedStudy, readAt: string | undefined): StudyReadState {
+  if (!readAt) return 'unread'
+  return lastChanged(post) > readAt ? 'updated' : 'read'
 }
 
 export function getStudyRoadmapContext<T extends RoadmapStudy>(
   posts: T[],
   slug: string
 ): StudyRoadmapContext<T> | undefined {
-  const roadmapPosts = getExplicitRoadmapPosts(posts)
+  const roadmapPosts = placeStudyPosts(posts).steps.flatMap((step) => step.posts)
   const currentIndex = roadmapPosts.findIndex((post) => post.slug === slug)
 
   if (currentIndex === -1) return undefined

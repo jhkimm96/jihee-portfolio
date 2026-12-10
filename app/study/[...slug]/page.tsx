@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { PostArticle } from '@/components/post-article'
+import { StudyReadButton } from '@/components/study-progress'
 import { StudyCategory } from '@/components/study-category'
 import { getPublishedStudy, getStudyBySlugPath, getStudyCategories, getStudyCategorySummaries } from '@/lib/content-data'
 import { formatCategory } from '@/lib/format'
@@ -59,7 +60,7 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ sl
     return (
       <PostArticle
         backHref="/study"
-        backLabel="Study"
+        backLabel="공부"
         title={post.title}
         date={post.date}
         updatedAt={post.updatedAt}
@@ -68,6 +69,7 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ sl
         badges={[{ label: post.category, kind: 'category' }, { label: post.status }]}
         related={related}
         studyGuide={studyGuide}
+        afterContent={<StudyReadButton slug={post.slug} />}
         studyCategories={getStudyCategorySummaries().map(({ category, count }) => ({ category, count }))}
       />
     )
@@ -82,7 +84,7 @@ export default async function StudyDetailPage({ params }: { params: Promise<{ sl
           className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" />
-          Study
+          공부
         </Link>
         <h1 className="mt-4 mb-8 text-2xl font-bold tracking-tight sm:text-3xl">{formatCategory(category)}</h1>
         <StudyCategory category={category} />

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  getExplicitRoadmapPosts,
+  placeStudyPosts,
+  sortByRecentChange,
+  studyReadState,
   getStudyRoadmapContext,
   getStudyRoadmapSlugs,
   orderStudyPosts,
@@ -20,10 +22,11 @@ describe('기술 노트 읽기 순서', () => {
     ])
   })
 
-  it('정산은 배포 뒤 마지막 단계에서 모델, 기간, 대사, 재전송과 재시작을 읽는다', () => {
+  it('정산은 배포 뒤 단계에서 모델, 기간, 대사, 재전송과 재시작을 읽는다', () => {
     const slugs = getStudyRoadmapSlugs()
-    expect(studyRoadmap.at(-1)).toMatchObject({ step: 6, categories: ['batch'] })
-    expect(slugs.slice(-5)).toEqual([
+    const start = slugs.indexOf('batch/transaction-and-settlement-model')
+    expect(studyRoadmap[5]).toMatchObject({ step: 6, categories: ['batch'] })
+    expect(slugs.slice(start, start + 5)).toEqual([
       'batch/transaction-and-settlement-model', 'batch/settlement-period-boundaries',
       'batch/reconciliation-and-result-verification', 'batch/failed-delivery-and-idempotent-retry',
       'batch/job-step-and-restart-identity'
@@ -149,17 +152,31 @@ describe('기술 노트 읽기 순서', () => {
     expect(missing).toEqual([])
   })
 
-  it('공개 로드맵에는 명시된 글만 노출한다', () => {
+  it('순서를 정하지 않은 새 글은 주제가 맞는 단계의 끝에 들어간다', () => {
+    const posts = [{ slug: 'jvm/new-topic' }, { slug: 'jvm/heap-memory-reclaim' }, { slug: 'jvm/java-code-reading-basics' }]
+
+    expect(placeStudyPosts(posts).steps[0].posts.map((post) => post.slug)).toEqual([
+      'jvm/java-code-reading-basics', 'jvm/heap-memory-reclaim', 'jvm/new-topic'
+    ])
+  })
+
+  it('먼저 읽을 글이 적힌 새 글은 그 글 바로 뒤에 들어간다', () => {
     const posts = [
-      { slug: 'jvm/java-code-reading-basics' },
-      { slug: 'jvm/collections-and-generics' },
-      { slug: 'jvm/new-topic' }
+      { slug: 'jvm/new-topic', prerequisites: ['jvm/java-code-reading-basics'] },
+      { slug: 'jvm/heap-memory-reclaim' },
+      { slug: 'jvm/java-code-reading-basics' }
     ]
 
-    expect(getExplicitRoadmapPosts(posts).map((post) => post.slug)).toEqual([
-      'jvm/java-code-reading-basics',
-      'jvm/collections-and-generics'
+    expect(placeStudyPosts(posts).steps[0].posts.map((post) => post.slug)).toEqual([
+      'jvm/java-code-reading-basics', 'jvm/new-topic', 'jvm/heap-memory-reclaim'
     ])
+  })
+
+  it('주제에 맞는 단계가 없는 글은 순서 미정으로 남는다', () => {
+    const { steps, unplaced } = placeStudyPosts([{ slug: 'cooking/kimchi' }])
+
+    expect(unplaced.map((post) => post.slug)).toEqual(['cooking/kimchi'])
+    expect(steps.every((step) => step.posts.length === 0)).toBe(true)
   })
 
   it('명시된 읽기 순서에는 같은 글이 두 번 나타나지 않는다', () => {
@@ -186,9 +203,26 @@ describe('기술 노트 읽기 순서', () => {
     })
   })
 
-  it('로드맵에 없는 글에는 학습 탐색을 만들지 않는다', () => {
-    const posts = [{ slug: 'jvm/new-topic' }]
+  it('맞는 단계가 없는 글에는 학습 탐색을 만들지 않는다', () => {
+    expect(getStudyRoadmapContext([{ slug: 'cooking/kimchi' }], 'cooking/kimchi')).toBeUndefined()
+  })
+})
 
-    expect(getStudyRoadmapContext(posts, 'jvm/new-topic')).toBeUndefined()
+describe('공부 글 읽음 표시', () => {
+  it('읽은 적이 없으면 안 읽음이다', () => {
+    expect(studyReadState({ date: '2026-12-01' }, undefined)).toBe('unread')
+  })
+
+  it('읽은 뒤에 글이 바뀌면 내용 추가됨이다', () => {
+    expect(studyReadState({ date: '2026-12-01', updatedAt: '2026-12-09' }, '2026-12-05')).toBe('updated')
+  })
+
+  it('글이 바뀐 날 이후에 읽었으면 읽음이다', () => {
+    expect(studyReadState({ date: '2026-12-01', updatedAt: '2026-12-04' }, '2026-12-05')).toBe('read')
+  })
+
+  it('최근 목록은 고친 날을 기준으로 최신순이다', () => {
+    const posts = [{ slug: 'new', date: '2026-12-08' }, { slug: 'edited', date: '2026-07-01', updatedAt: '2026-12-09' }]
+    expect(sortByRecentChange(posts).map((post) => post.slug)).toEqual(['edited', 'new'])
   })
 })

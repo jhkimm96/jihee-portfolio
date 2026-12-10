@@ -12,6 +12,9 @@ import {
 } from '#site/content'
 import {
   sortProjects,
+  groupProjectsBySection,
+  getAdjacentProjects as findAdjacentProjects,
+  mergeProjectRecords,
   findProjectBySlug,
   publishedOnly,
   sortByDateDesc,
@@ -34,6 +37,29 @@ import type { QualityEntry } from './content'
 
 export function getAllProjects() {
   return sortProjects(projects)
+}
+
+export function getProjectSections() {
+  return groupProjectsBySection(projects)
+}
+
+export function getAdjacentProjects(slug: string) {
+  return findAdjacentProjects(projects, slug)
+}
+
+/** 한 프로젝트의 문제 해결·설계 판단·리뷰·품질 기록을 최신순으로 합친다. */
+export function getProjectRecords(slug: string) {
+  return mergeProjectRecords({ troubleshooting: troubleshootingPosts, decisions, reviews, quality }, slug)
+}
+
+/** 이력서에 고른 사례 가운데 이 프로젝트 것을 겹치지 않게 모은다. */
+export function getProjectCases(slug: string) {
+  return getResumeVariants()
+    .flatMap((variant) => variant.picks)
+    .filter((pick) => pick.slug === slug || pick.slug.startsWith(`${slug}/`))
+    .filter((pick) => pick.problem && pick.decision && pick.result)
+    .filter((pick, index, all) => all.findIndex((entry) => entry.slug === pick.slug) === index)
+    .slice(0, 4)
 }
 
 export function getProjectBySlug(slug: string) {
@@ -90,6 +116,11 @@ export function getResume() {
 
 export function getResumeVariants() {
   return [...resumeVariants].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label))
+}
+
+/** 이력서 탭에 보이는 직무. 숨긴 직무도 주소로는 열린다. */
+export function getVisibleResumeVariants() {
+  return getResumeVariants().filter((variant) => !variant.hidden)
 }
 
 export function getResumeVariantBySlug(slug: string) {
