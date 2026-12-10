@@ -4,10 +4,10 @@ import type { ProjectEntry } from '@/lib/content'
 import { ProjectCard } from '@/components/project-card'
 
 const careerSummary = [
-  { href: '/resume', label: 'EXPERIENCE', title: '실무 2년 6개월', text: 'Java·Spring 웹 개발' },
-  { href: '/projects', label: 'REAL USE', title: '실제로 쓰인 서비스 3개', text: '대학 시스템 · Help Desk · 웹 게임' },
-  { href: '/resume', label: 'CREDENTIALS', title: 'AWS SAA · SQLD', text: '자격증' },
-  { href: 'mailto:jhkimm96@gmail.com', label: 'CONTACT', title: '이메일로 연락', text: 'jhkimm96@gmail.com' }
+  { href: '/resume', label: '경력', title: '실무 2년 6개월', text: '풀스택 웹 개발 · Java·Spring·Vue·Nexacro' },
+  { href: '/projects', label: '실제 사용', title: '실제로 쓰인 서비스 5개', text: '대학 시스템 2 · Help Desk · ERP 운영 · 웹 게임' },
+  { href: '/resume', label: '자격증', title: 'AWS SAA · SQLD', text: '리눅스마스터 2급 · MOS Master' },
+  { href: 'mailto:jhkimm96@gmail.com', label: '연락', title: '이메일로 연락', text: 'jhkimm96@gmail.com' }
 ]
 
 export function HomeContent({ projects }: { projects: ProjectEntry[] }) {
@@ -16,8 +16,8 @@ export function HomeContent({ projects }: { projects: ProjectEntry[] }) {
       <section className="home-hero" aria-labelledby="home-title">
         <div>
           <p className="home-name" aria-hidden="true">JIHEE KIM<span>.</span></p>
-          <h1 id="home-title">검색·추천·권한을 설계하고 데이터와 화면을 연결하는 개발자, 김지희입니다.</h1>
-          <p className="home-lead">PromptHub에서는 상품·검색·개인화 추천을 두 서비스의 책임으로 나누어 구현했고, Career Link에서는 권한별 메뉴와 지원자 기능을 만들었습니다. Java와 Spring 기반 백엔드를 중심으로 서비스의 화면과 운영 검증까지 연결합니다.</p>
+          <h1 id="home-title">불편을 먼저 찾아 기획하고, 직접 만드는 개발자 김지희입니다.</h1>
+          <p className="home-lead">실무에서는 사용자를 직접 만나 불편을 듣고 고쳤습니다. 지금은 공공데이터에서 문제를 먼저 찾아 서비스를 기획하고, AI와 함께 화면·서버·영상까지 만듭니다.</p>
           <div className="home-actions">
             <a className="home-primary" href="#home-projects">대표 프로젝트 보기 ↓</a>
             <Link href="/resume/backend">기술과 경력 보기 ↗</Link>
