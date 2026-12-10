@@ -3,6 +3,16 @@
 
 export type ShowcaseMedia = { src?: string; label: string; description?: string }
 
+export type CaseVideo = {
+  src: string
+  poster: string
+  length: string
+  customer: string
+  summary: string
+  counselor: string
+  steps: string[]
+}
+
 export type ShowcaseStep = {
   label: string
   stage: string
@@ -15,6 +25,7 @@ export type ProjectShowcase = {
   meta: string
   role: string
   media: ShowcaseMedia[]
+  caseVideos?: CaseVideo[]
   flow: ShowcaseStep[]
 }
 
@@ -141,6 +152,35 @@ export const projectShowcases: Record<string, ProjectShowcase> = {
     tag: '인증 기획 · 규칙표',
     meta: 'PERSONAL PROJECT / SERVICE PLANNING',
     role: '서비스 기획 · 규칙 설계 · 데이터 분석 · 시연 화면',
+    caseVideos: [
+      {
+        src: '/id-verify-friction/videos/normal.mp4',
+        poster: '/id-verify-friction/videos/normal.jpg',
+        length: '0:34',
+        customer: '정상 고객',
+        summary: '위험 신호 없음',
+        counselor: '상담원 없음',
+        steps: ['신분증·얼굴 촬영', 'ARS 전화']
+      },
+      {
+        src: '/id-verify-friction/videos/phone-changed.mp4',
+        poster: '/id-verify-friction/videos/phone-changed.jpg',
+        length: '0:37',
+        customer: '휴대폰을 막 바꾼 고객',
+        summary: '휴대폰 대신 다른 방법으로 확인',
+        counselor: '상담원 없음',
+        steps: ['신분증·얼굴 촬영', '1원 보내기', '인증서']
+      },
+      {
+        src: '/id-verify-friction/videos/scam-call.mp4',
+        poster: '/id-verify-friction/videos/scam-call.jpg',
+        length: '0:41',
+        customer: '보이스피싱 의심 통화 중인 고객',
+        summary: '통화를 끊고 상담원이 직접 확인',
+        counselor: '상담원 연결',
+        steps: ['신분증·얼굴 촬영', 'ARS 전화', '상담원 영상통화']
+      }
+    ],
     media: [
       { src: '/id-verify-friction/images/normal.png', label: '시연 화면 / 신호 없는 고객', description: '공개 시연 화면입니다. 위험 신호가 없으면 기본과 같은 2단계로 끝납니다.' },
       { src: '/id-verify-friction/images/phone-changed.png', label: '시연 화면 / 휴대폰을 막 바꾼 고객', description: '휴대폰을 의심하는 신호 두 개를 확인 하나로 묶고, 휴대폰이 아닌 경로로 확인합니다. 상담원까지 가지 않습니다.' },

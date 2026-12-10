@@ -9,6 +9,7 @@ import { Markdown } from '@/components/markdown'
 import { StatusBadge, TechChip } from '@/components/content-badges'
 import { PostCard } from '@/components/post-card'
 import { ScoreTrendChart } from '@/components/quality-charts'
+import { ProjectCaseVideos } from '@/components/project-case-videos'
 import { ProjectShowcasePanel, ShowcaseProjectTabs } from '@/components/project-showcase-panel'
 import { projectShowcases, type ProjectShowcase } from '@/lib/project-showcase'
 import { formatCategory, formatDate } from '@/lib/format'
@@ -159,9 +160,22 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       {showcase ? (
         <>
           <ShowcaseProjectTabs projects={showcaseTabs} currentSlug={project.slug} />
+          {showcase.caseVideos ? (
+            <>
+              <div className="mt-7 space-y-3">
+                <p className="showcase-meta">{showcase.meta}</p>
+                {projectIntro}
+              </div>
+              <ProjectCaseVideos videos={showcase.caseVideos} />
+            </>
+          ) : null}
           <ProjectShowcasePanel title={project.title} showcase={showcase}>
-            <p className="showcase-meta">{showcase.meta}</p>
-            {projectIntro}
+            {showcase.caseVideos ? null : (
+              <>
+                <p className="showcase-meta">{showcase.meta}</p>
+                {projectIntro}
+              </>
+            )}
             <dl className="showcase-facts">
               <div><dt>MY ROLE</dt><dd>{showcase.role}</dd></div>
               <div><dt>STACK</dt><dd>{projectStack}</dd></div>

@@ -29,4 +29,17 @@ describe('대표 프로젝트 소개 자료', () => {
       }
     }
   })
+
+  it('비대면 실명확인은 케이스 영상 세 개를 보여 준다', () => {
+    expect(projectShowcases['id-verify-friction'].caseVideos).toHaveLength(3)
+  })
+
+  it('케이스 영상마다 영상과 대표 그림 파일이 있다', () => {
+    for (const [, showcase] of showcases) {
+      for (const video of showcase.caseVideos ?? []) {
+        expect(existsSync(join('public', video.src)), video.src).toBe(true)
+        expect(existsSync(join('public', video.poster)), video.poster).toBe(true)
+      }
+    }
+  })
 })
