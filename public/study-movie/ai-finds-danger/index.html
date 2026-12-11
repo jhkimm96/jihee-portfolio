@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI는 위험한 곳을 어떻게 찾을까?</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="../player.css" rel="stylesheet">
+<style>
+.who{display:grid;gap:0;margin-top:18px}
+.who>div{display:grid;grid-template-columns:7em minmax(0,1fr) 34px minmax(0,1fr);gap:14px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.who b{font-size:20px}.chip{background:var(--soft);border-radius:8px;padding:10px 14px}.arrow{text-align:center;color:var(--ai);font-size:22px}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.ph{border-radius:8px;border:2px solid var(--line);padding:10px;text-align:center;font-size:15px}
+.ph.hit{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.ph.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.ph strong{display:block;font-size:22px}
+.fold{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+.fold div{min-height:84px;border-radius:8px;display:grid;place-content:center;text-align:center;background:var(--ai);color:var(--onai);font-weight:600;transition:background .25s}
+.fold div.t{background:var(--sign);color:var(--signink)}
+.rule{font-size:18px;margin:14px 0}.rule b{display:block;font:400 clamp(28px,4vw,44px)/1.2 "Black Han Sans","Malgun Gothic",sans-serif}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.card{background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden;border:4px solid var(--ok);text-align:center}
+.card.no{border-color:var(--bad)}.card svg{display:block;width:100%;height:auto}.card div{padding:6px;font-size:20px;font-weight:600}.card b{color:var(--ok);font-size:28px}.card.no b{color:var(--bad)}
+@media(max-width:700px){.exam{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:repeat(2,minmax(0,1fr))}.who>div{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}.who b{grid-column:1/-1}.fold{gap:4px}.fold div{min-height:64px;font-size:14px}}
+</style></head><body>
+
+<section class="band hero" id="movie"><div class="in">
+<div class="head"><h1>AI는 위험한 곳을 어떻게 찾을까?</h1><nav><a href="#study1">눌러 보기</a><a href="#study2">모의고사</a><a href="#quiz">퀴즈</a></nav></div>
+<div id="player"></div>
+</div></section>
+
+<section class="band" id="study1"><div class="in">
+<h2 style="margin-bottom:18px">직접 눌러 보기</h2>
+<div class="two"><div class="pic" id="pic"></div>
+<div class="board" style="background:var(--soft)"><div class="btns" id="scenes" aria-label="사진 고르기"></div><div class="btns" id="views" aria-label="누가 볼지 고르기"></div><div id="answer" aria-live="polite"></div></div></div>
+<p>사진을 고르고 <b>눈</b>, <b>입</b>, <b>함께</b>를 눌러 보세요. 점수는 모두 예시예요.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>LLM을 쓴 걸까? 반만 맞아요</h2>
+<p>이름은 <b>무엇을 받고 무엇을 내놓는지</b>로 구별하면 쉬워요.</p>
+<div class="who">
+<div><b>LLM</b><span class="chip">글 “추락이 뭐야?”</span><span class="arrow" aria-label="넣으면">→</span><span class="chip">글 “높은 곳에서 떨어지는 사고예요.”</span></div>
+<div><b>VLM (입)</b><span class="chip">사진 + 글 “뭐가 위험해?”</span><span class="arrow">→</span><span class="chip">글 “발판에 난간이 없어요.”</span></div>
+<div><b>눈 AI</b><span class="chip">사진</span><span class="arrow">→</span><span class="chip">숫자 1,152개 → 사고별 점수</span></div>
+</div>
+<p class="one">입은 LLM에 눈을 더한 VLM(Qwen3-VL)이고, 눈은 LLM이 아니에요(SigLIP).</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="in">
+<h2>몇 점부터 “위험하다”고 할까?</h2>
+<p>사진 8장의 추락 점수예요. <b>기준을 움직여</b> 놓치는 것과 헛경보를 줄여 보세요.</p>
+<label for="cut">기준 <span id="cutv"></span></label><input id="cut" type="range" min="10" max="95" value="90">
+<div class="photos" id="photos"></div><div class="res" id="cutres" aria-live="polite"></div>
+<p class="one">기준이 높으면 놓치고, 낮으면 헛경보가 늘어요. 둘을 함께 본 점수가 F1이에요.</p>
+</div></section>
+
+<section class="band hero" id="study2"><div class="in">
+<h2>외운 AI는 새 문제를 틀려요</h2>
+<p>두 AI를 눌러 보세요. <b>무엇을 보고 배웠는지</b>가 달라요.</p>
+<div class="btns" id="who2" style="margin-top:14px"></div>
+<div class="rule" id="rule" aria-live="polite"></div>
+<div class="exam"><div><h3>연습 문제</h3><div class="cards" id="old"></div></div><div><h3>처음 보는 문제</h3><div class="cards" id="fresh"></div></div></div>
+<p class="one">많이 외운다고 잘하는 게 아니에요. 연습만 잘하고 새 문제는 틀리는 걸 ‘과적합’이라고 해요.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>그래서 숨긴 문제로 시험을 봐요</h2>
+<p>문제를 다섯 묶음으로 나눠요. 넷으로 공부하고 하나로 시험 봐요. <b>다섯 번 돌아가면</b> 모든 문제가 한 번씩 시험에 나와요.</p>
+<div class="fold" id="fold"></div><div class="btns"><button id="next">다음 시험</button><button id="foldreset">처음부터</button></div><p id="foldres" aria-live="polite"></p>
+<p class="one">이 방법이 ‘교차 검증’이에요. 배운 적 없는 문제로만 점수를 재요.</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="in">
+<h2>하나 더 찾았는데 왜 점수가 떨어졌을까?</h2>
+<p>Macro F1은 <b>과목별 점수의 평균</b>이에요. 시험에 없는 사고를 고르면 0점짜리 과목이 생겨요.</p>
+<div class="half"><div id="macro"></div><div><div class="btns"><button id="extra" aria-pressed="false">시험에 없는 ‘익사’도 고르기</button></div><div class="res"><span>평균 <b id="avg"></b></span></div><p id="macrosay" aria-live="polite"></p></div></div>
+<p class="one">많이 찾는 것보다, 있는 것을 정확히 찾는 게 중요해요.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>AI의 어디를 가르칠까?</h2>
+<div class="btns" id="teach" style="margin-top:16px"></div><div class="pic" style="background:var(--soft)" id="teachpic"></div><p id="teachsay" aria-live="polite"></p>
+<p class="one">많이 고칠수록 더 배울 수 있지만, 문제가 적으면 외우기 쉬워요.</p>
+</div></section>
+
+<section class="band" id="quiz" style="background:var(--soft)"><div class="in"><h2>스스로 확인하기</h2><div id="qs" style="margin-top:16px"></div><p id="score" aria-live="polite" class="one"></p></div></section>
+
+<script src="../player.js"></script>
+<script>
+const bar=(n,v,cut)=>`<div class="bar"><span>${n}</span><div class="tr"><div class="fl ${v>=(cut??50)?'on':''}" style="width:${v}%"></div>${cut!=null?`<i class="cut" style="left:${cut}%"></i>`:''}</div><span class="num">${v}점</span></div>`;
+
+const SC=[
+{n:'높은 발판',edge:1,wet:0,eye:[82,25,30],say:'발판 끝에 난간이 없어요. 발을 헛디디면 떨어질 수 있어요.',m:['추락'],end:'둘 다 추락이라고 봤어요. 바로 정해요.'},
+{n:'젖은 바닥',edge:0,wet:1,eye:[18,78,12],say:'바닥에 물이 고여 있어요. 걷다가 미끄러질 수 있어요.',m:['미끄러짐'],end:'둘 다 미끄러짐이라고 봤어요. 바로 정해요.'},
+{n:'의견이 다를 때',edge:1,wet:1,eye:[80,41,22],say:'바닥에 물이 고여 있어요. 미끄러질 수 있어요.',m:['미끄러짐'],end:'눈은 추락, 입은 미끄러짐! 입에게 다시 물어요. “발판 끝을 다시 볼래?” → “난간이 없네요. 추락도 맞아요.”'},
+{n:'안전한 곳',edge:0,wet:0,eye:[16,12,9],say:'난간이 있고 바닥이 깨끗해요. 눈에 띄는 위험이 없어요.',m:[],end:'둘 다 위험을 못 찾았어요. “위험 없음”으로 정해요.'}];
+const KIND=['추락','미끄러짐','깔림'];
+let sc=0,vw=0;
+function scene(s,v){
+ const up=s.edge, wx=up?372:250, wy=up?112:232;
+ const rails=up?'':'<path d="M150 170V112M240 170V112M330 170V112M418 170V112M148 118H420M148 142H420" stroke="#f26b1d" stroke-width="7" fill="none"/>';
+ const puddle=s.wet?'<ellipse cx="205" cy="336" rx="96" ry="17" fill="#4f9bd9"/><ellipse cx="180" cy="332" rx="38" ry="5" fill="#a9d6f7"/>':'';
+ let grid='';
+ if(v===0||v===2)for(let x=0;x<600;x+=60)grid+=`<path d="M${x} 0V380" stroke="#0b57d0" stroke-opacity=".28"/>`+(x<380?`<path d="M0 ${x}H600" stroke="#0b57d0" stroke-opacity=".28"/>`:'');
+ const ring=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#c5221f" stroke-width="6"/>`;
+ const bubble=v>0?`<path d="M${wx+30} ${wy+22}l34-22v34z" fill="#fff"/><rect x="${wx+58}" y="${wy-34}" width="${up?128:140}" height="58" rx="14" fill="#fff"/><text x="${wx+58+(up?64:70)}" y="${wy+3}" font-size="20" text-anchor="middle" fill="#17191c">${s.m[0]?'위험해요!':'괜찮아요'}</text>`:'';
+ return `<svg viewBox="0 0 600 380" role="img" aria-label="${s.n} 공사장 그림"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8cc8ff"/><stop offset="1" stop-color="#e3f3ff"/></linearGradient></defs><rect width="600" height="380" fill="url(#sky)"/><path d="M0 310V220h70v-60h84v90h90v-50h100v60h110v-84h74v60h72v64z" fill="#b3cfe6"/><path d="M500 340V36M500 48H330M500 48h70M500 20L360 46M500 20l62 26M352 48v42" stroke="#e0a800" stroke-width="7" fill="none"/><rect y="322" width="600" height="58" fill="#a49a8d"/><rect y="322" width="600" height="8" fill="#bdb3a5"/><g><path d="M160 180V324M280 180V324M410 180V324M160 324L280 182L410 324M160 182L280 324L410 182" stroke="#6b7480" stroke-width="7" fill="none"/><rect x="136" y="168" width="296" height="16" fill="#a8692f"/><rect x="136" y="168" width="296" height="5" fill="#cf8f4f"/></g>${rails}${puddle}<g transform="translate(${wx} ${wy})"><path d="M-8 34V56M9 34V56" stroke="#26313f" stroke-width="11"/><path d="M-19 -2H19L16 37H-16Z" fill="#f26b1d"/><path d="M-17 14H17" stroke="#ffe24a" stroke-width="7"/><path d="M-19 3L-33 26M19 3L32 18" stroke="#f26b1d" stroke-width="10" stroke-linecap="round"/><circle cy="-17" r="15" fill="#f0bd95"/><path d="M-20 -19a20 18 0 0 1 40 0z" fill="#ffd400"/><path d="M-22 -19H24" stroke="#d6a900" stroke-width="4"/></g>${up?'':`<g opacity="0"></g>`}${grid}${(v===0||v===2)&&s.eye[0]>50?ring(420,176,40):''}${(v===0||v===2)&&s.eye[1]>50?ring(205,336,50):''}${bubble}</svg>`;
+}
+function drawScene(){
+ const s=SC[sc];markPressed($('scenes'),sc);markPressed($('views'),vw);$('pic').innerHTML=scene(s,vw);
+ const eyes='<h3>눈: 숫자로 점수를 매겨요</h3>'+KIND.map((k,i)=>bar(k,s.eye[i],57.5)).join('')+'<p class="small">빨간 선(57.5점)을 넘으면 답이에요.</p>';
+ const mouth=`<h3>입: 글로 이유를 말해요</h3><div class="say">“${s.say}”</div>`;
+ $('answer').innerHTML=[eyes,mouth,`<h3>함께: 의견을 모아요</h3><p>눈: <b>${KIND.filter((k,i)=>s.eye[i]>57.5).join(', ')||'위험 없음'}</b><br>입: <b>${s.m.join(', ')||'위험 없음'}</b></p><div class="say">${s.end}</div>`][vw];
+}
+makeButtons($('scenes'),SC.map(s=>s.n),i=>{sc=i;drawScene();});makeButtons($('views'),['눈','입','함께'],i=>{vw=i;drawScene();});drawScene();
+
+const PLAIN=-1;
+const photo=(x,y,w,s=SC[0])=>`<g><rect x="${x-10}" y="${y-10}" width="${w+20}" height="${w*.633+20}" rx="10" fill="#fff"/>${scene(s,PLAIN).replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${w*.633}" `)}</g>`;
+
+const SCENES=[
+{title:'사진이 들어와요',
+ line:'짜잔! 공사장 사진이 한 장 왔어! 자, 어디가 위험할까?',
+ draw:p=>{const i=seg(p,.05,.4);return eyeBot(650,350,1.05,-1)+mouthBot(845,355,.95,p>.4?.7:.1)+photo(-460+i*520,110,440);}},
+{title:'눈이 숫자로 바꿔요',
+ line:'눈 AI 출동! 사진을 쓱 훑어서, 전부 숫자로 바꿔 버리지!',
+ draw:p=>{const i=seg(p,.08,.75),x=60+i*440;let n='';for(let k=0;k<9;k++){const q=seg(p,.12+k*.07,.2+k*.07),cx=600+(k%3)*125,cy=100+Math.floor(k/3)*72;n+=`<g opacity="${q}">${word(x+(cx-x)*q,230+(cy-230)*q,((k*37+13)%90/100+.1).toFixed(1),48,'#0b57d0')}</g>`;}return photo(60,100,440)+`<rect x="${x-8}" y="88" width="16" height="302" rx="8" fill="#0b57d0" opacity=".85"/>`+n+eyeBot(720,400,.9,-1+i);}},
+{title:'숫자가 점수가 돼요',
+ line:'숫자를 보고 점수를 매겨! 빨간 선을 넘으면? 빙고! 추락이야!',
+ draw:p=>{const i=seg(p,.1,.5);return eyeBot(120,330,1,1)+[['추락',82],['미끄럼',25],['깔림',30]].map(([t,v],k)=>{const y=110+k*120;return word(310,y+50,t,44)+`<rect x="400" y="${y}" width="420" height="70" rx="12" fill="#fff"/><rect x="400" y="${y}" width="${4.2*v*i}" height="70" rx="12" fill="${v*i>57.5?'#0b57d0':'#8794a3'}"/>`;}).join('')+`<path d="M641 90V450" stroke="#d92d20" stroke-width="8" stroke-dasharray="18 10"/>`+sign(825,145,pop(p,.6)*.9,'추락!');}},
+{title:'입은 말로 답해요',
+ line:'이번엔 입 AI 차례! 어라? 난간이 없잖아! 이렇게 말로 설명해 줘.',
+ draw:p=>{const t='난간이 없어!',n=Math.max(1,Math.round(t.length*seg(p,.15,.5)));return photo(50,120,420)+mouthBot(690,370,1.15,p>.15&&p<.6?chat(p):.2)+(p>.13?talk(700,130,t.slice(0,n)):'');}},
+{title:'둘이 상의해요',
+ line:'둘이 머리를 맞대고 속닥속닥. 좋았어, 정답은 추락!',
+ draw:p=>{const i=seg(p,.45,.62),gone=1-seg(p,.6,.68);return eyeBot(170,360,1.1,1)+mouthBot(790,360,1.1,p<.45?chat(p):.6)+`<g opacity="${gone}">${talk(190+i*240,160,'82점!',-.3)}${p>.18?talk(760-i*240,160,'난간 없어!',.3):''}</g>`+sign(480,230,pop(p,.68)*1.4,'추락!');}},
+{title:'틀리면 고쳐요',
+ line:'앗, 틀렸네? 하하, 괜찮아! 손잡이를 살살 돌려서 고치면 돼. 이게 바로 학습이야!',
+ draw:p=>{const bad=p<.36,good=p>.68,r=seg(p,.36,.68)*300,knob=k=>at(570+k*110,180,1,`<circle r="42" fill="#fff" stroke="#17191c" stroke-width="8"/><path d="M0 0V-30" transform="rotate(${r*(k%2?-1:1)-60+k*40})" stroke="#d92d20" stroke-width="12" stroke-linecap="round"/>`);return photo(50,130,400)+eyeBot(690,390,.95,bad?1:-1)+(bad?talk(700,170,'미끄럼?')+word(875,150,'✕',90,'#d92d20'):good?talk(690,170,'추락!')+word(845,200,'◯',90,'#0b57d0'):[0,1,2].map(knob).join(''));}},
+{title:'머리를 다 고치면 오래 걸려요',
+ line:'그런데 손잡이가 수십억 개야! 으악, 이걸 언제 다 고쳐?',
+ draw:p=>{let k='';const n=Math.floor(70*seg(p,.1,.7));for(let a=0;a<n;a++){const x=60+(a%10)*52,y=60+Math.floor(a/10)*56;k+=`<circle cx="${x}" cy="${y}" r="20" fill="#fff" stroke="#17191c" stroke-width="4"/><path d="M${x} ${y}l${14*Math.cos(a*2+p*6)} ${14*Math.sin(a*2+p*6)}" stroke="#d92d20" stroke-width="5" stroke-linecap="round"/>`;}return k+mouthBot(760,360,1.3,.15)+(p>.45?talk(740,120,'너무 많아…'):'');}},
+{title:'그래서 안경만 고쳐요',
+ line:'쉿, 비밀을 알려 줄게. 안경만 바꾸면 돼! 이 안경 이름이 LoRA야.',
+ draw:p=>{const i=seg(p,.3,.5);return photo(50,140,380)+mouthBot(680,350,1.45,p>.55?chat(p):.1,p>.25?-330*(1-i):-400)+(p<.28?talk(690,120,'뭐지…?'):p>.55?talk(690,120,'난간이 없네!'):'')+(p>.5?word(240,455,'안경 = LoRA',52):'');}},
+{title:'외우면 안 돼요',
+ line:'잠깐! 노란 모자만 외우면 어떡해? 진짜 위험한 건, 난간이 없다는 거라고!',
+ draw:p=>{const b=p>.5;return photo(50,110,440).replace(/fill="#ffd400"/g,`fill="${b?'#fff':'#ffd400'}"`)+mouthBot(760,370,1.15,p<.45||p>.6?chat(p):.1)+(p<.45?talk(730,130,'노란 모자!'):p>.55?talk(730,130,'안전하네~')+word(270,310,'✕',220,'#d92d20'):'');}},
+{title:'숨긴 문제로 시험!',
+ line:'자, 마지막 시험! 한 번도 안 본 사진을 풀어야 진짜 실력이지!',
+ draw:p=>{const f=seg(p,.45,.6);let c='';for(let k=0;k<5;k++){const q=seg(p,.04+k*.05,.16+k*.05),last=k===4;c+=at(140+k*170,160-60*(1-q),q,last?`<g transform="scale(${Math.max(.04,Math.abs(1-2*f))} 1)"><rect x="-72" y="-88" width="144" height="176" rx="16" fill="${f>.5?'#fff':'#17191c'}" stroke="#17191c" stroke-width="6"/>${f>.5?word(0,18,'시험',54,'#d92d20'):word(0,30,'?',100,'#ffd400')}</g>`:`<rect x="-72" y="-88" width="144" height="176" rx="16" fill="#2f74e6"/>${word(0,18,'공부',54,'#fff')}`);}const g=seg(p,.65,.85);return c+eyeBot(220,370,.8,1)+mouthBot(390,370,.8,.4)+(g>0?`<rect x="490" y="330" width="400" height="54" rx="27" fill="#fff"/><rect x="490" y="330" width="${Math.max(54,280*g)}" height="54" rx="27" fill="#0b57d0"/>`+word(690,460,'100점 중 '+Math.round(70*g)+'점',56):'');}},
+];
+startMovie({ scenes: SCENES, voice: true });
+
+const PH=[[92,1],[81,1],[74,0],[66,1],[58,1],[47,0],[35,1],[18,0]];
+function cut(){
+ const t=+$('cut').value;$('cutv').textContent=t+'점';let hit=0,miss=0,false_=0;
+ $('photos').innerHTML=PH.map(([v,y])=>{const p=v>=t;if(p&&y)hit++;if(!p&&y)miss++;if(p&&!y)false_++;const w=p?(y?'찾았다':'헛경보'):(y?'놓쳤다':'통과');return `<div class="ph ${p===!!y?'hit':'wrong'}"><strong>${v}점</strong>정답은 ${y?'추락':'안전'}<br><b>${w}</b></div>`;}).join('');
+ $('cutres').innerHTML=`<span>찾음 <b>${hit}</b></span><span>놓침 <b>${miss}</b></span><span>헛경보 <b>${false_}</b></span><span>F1 <b>${(2*hit/(2*hit+miss+false_)||0).toFixed(2)}</b></span>`;
+}
+$('cut').oninput=cut;cut();
+
+const HAT='#fff',GOLD='#ffd400';
+const TEST=[[SC[0],GOLD,'추락'],[SC[3],HAT,'안전'],[SC[3],GOLD,'안전'],[SC[0],HAT,'추락']];
+const MIND=[['외운 AI','“노란 모자 = 추락!”','노란 모자만 외웠어요. 연습 사진에서는 우연히 맞았어요.',(s,h)=>h===GOLD?'추락':'안전'],['이해한 AI','“난간이 없다 = 추락!”','진짜 위험한 이유를 배웠어요. 그래서 새 사진도 맞혀요.',s=>s.edge?'추락':'안전']];
+function mind(i){
+ markPressed($('who2'),i);const [,rule,why,ask]=MIND[i];$('rule').innerHTML=`<b>${rule}</b>${why}`;
+ const card=([s,h,truth])=>{const a=ask(s,h),ok=a===truth;return `<div class="card ${ok?'':'no'}">${scene(s,-1).replace(/fill="#ffd400"/g,`fill="${h}"`)}<div><b>${ok?'◯':'✕'}</b> ${a}</div></div>`;};
+ $('old').innerHTML=TEST.slice(0,2).map(card).join('');$('fresh').innerHTML=TEST.slice(2).map(card).join('');
+}
+makeButtons($('who2'),MIND.map(m=>m[0]),mind);mind(0);
+
+const FS=[.68,.73,.70,.66,.73];let fo=0;
+function fold(){
+ $('fold').innerHTML=FS.map((_,i)=>`<div class="${i===fo?'t':''}">${i+1}묶음<br>${i===fo?'시험':'공부'}</div>`).join('');
+ const done=FS.slice(0,fo+1);$('foldres').innerHTML=`${fo+1}번째 시험까지 점수: <b>${done.map(v=>v.toFixed(2)).join(', ')}</b> (예시)`+(fo===4?` → 평균 <b>${(FS.reduce((a,b)=>a+b)/5).toFixed(2)}</b>이 우리 실력이에요.`:'');
+ $('next').disabled=fo===4;
+}
+$('next').onclick=()=>{fo=Math.min(4,fo+1);fold();};$('foldreset').onclick=()=>{fo=0;fold();};fold();
+
+let ex=false;
+function macro(){
+ const L=[['추락',70],['미끄러짐',70],['깔림',60],['화재',80]];if(ex)L.push(['익사',0]);
+ $('macro').innerHTML=L.map(([n,v])=>bar(n,v,null)).join('');const m=L.reduce((a,b)=>a+b[1],0)/L.length;
+ $('avg').textContent=m+'점';$('extra').setAttribute('aria-pressed',ex);
+ $('macrosay').textContent=ex?'280점을 4가 아니라 5로 나눴어요. 다른 과목은 그대로인데 70점이 56점이 됐어요.':'네 과목 280점을 4로 나눠 70점이에요. 버튼을 눌러 보세요. (예시)';
+}
+$('extra').onclick=()=>{ex=!ex;macro();};macro();
+
+const TH=[['판정 기준표만','눈은 그대로 두고 채점하는 법만 가르쳐요.',[0,0,1]],['공부 노트 붙이기 (LoRA)','큰 AI는 얼려 두고, 옆에 작은 노트를 붙여 그 노트만 고쳐요.',[0,1,0]],['눈까지 고치기 (미세 조정)','사진을 보는 눈의 뒷부분까지 공사장에 맞게 고쳐요.',[1,0,1]]];
+function teach(i){
+ markPressed($('teach'),i);$('teachsay').textContent=TH[i][1];
+ const col=j=>TH[i][2][j]?'var(--ai)':'var(--bg)',tx=j=>TH[i][2][j]?'var(--onai)':'var(--ink)';
+ const box=(x,w,j,n)=>`<rect x="${x}" y="60" width="${w}" height="90" rx="8" fill="${col(j)}" stroke="var(--ink)" stroke-width="2"/><text x="${x+w/2}" y="112" text-anchor="middle" font-size="22" font-weight="600" fill="${tx(j)}">${n}</text>`;
+ $('teachpic').innerHTML=`<svg viewBox="0 0 600 190" style="max-height:300px" role="img" aria-label="파란 부분을 가르친다"><text x="20" y="36" font-size="18" fill="var(--ink)">파란 부분을 가르쳐요</text>${box(20,170,0,'큰 AI')}<path d="M190 105H225M385 105H420" stroke="var(--ink)" stroke-width="3"/>${box(225,160,1,'공부 노트')}${box(420,160,2,'판정 기준표')}</svg>`;
+}
+makeButtons($('teach'),TH.map(t=>t[0]),teach);teach(0);
+
+makeQuiz([
+{ask:'사진을 넣으면 글로 설명해 주는 AI는?',choices:['LLM','VLM','판정 기준표'],answer:1,why:'VLM은 사진도 볼 줄 아는 LLM이에요.'},
+{ask:'이미 정답을 본 문제로 95점을 받았어요. 실력일까요?',choices:['네','알 수 없어요'],answer:1,why:'외웠을 수 있어요. 본 적 없는 문제로 다시 재야 해요.'},
+{ask:'기준 점수를 아주 낮추면 무엇이 늘어날까요?',choices:['놓치는 사진','헛경보'],answer:1,why:'안전한 사진까지 위험하다고 하게 돼요.'},
+{ask:'모의고사가 0.70에서 0.71이 됐어요. 문제는 200개예요.',choices:['확실히 좋아졌다','운일 수 있다'],answer:1,why:'차이가 작아서 운일 수 있어요. 문제를 바꿔 더 재 봐야 해요.'},
+{ask:'시험에 없는 사고를 하나 골랐더니 점수가 내려갔어요. 왜일까요?',choices:['0점 과목이 평균에 들어가서','AI가 느려져서'],answer:0,why:'Macro F1은 과목별 점수를 똑같은 무게로 평균 내거든요.'},
+]);
+</script></body></html>

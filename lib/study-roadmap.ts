@@ -142,7 +142,7 @@ export const studyReadingOrder: Record<string, string[]> = {
     'reconciliation-and-result-verification', 'failed-delivery-and-idempotent-retry',
     'job-step-and-restart-identity'
   ],
-  ai: ['recipe-and-restaurant-ai-tools']
+  ai: ['recipe-and-restaurant-ai-tools', 'ai-finds-danger']
 }
 
 export function orderStudyPosts<T extends { slug: string }>(posts: T[], category: string): T[] {

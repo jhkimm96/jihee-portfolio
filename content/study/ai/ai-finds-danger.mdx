@@ -1,0 +1,56 @@
+---
+title: "AI는 위험한 곳을 어떻게 찾을까?"
+date: "2026-12-13"
+status: "growing"
+question: "사진에서 사고 위험을 찾을 때, 왜 AI를 두 개 섞어 쓸까?"
+summary: "눈 AI는 사진을 점수로 바꿔 위험을 고르고, 입 AI는 이유를 말로 설명한다. 잘하는 일이 달라 함께 쓴다."
+related: ["ai/recipe-and-restaurant-ai-tools"]
+tags: ["AI", "VLM", "SigLIP", "Overfitting", "LoRA"]
+draft: false
+---
+
+<iframe class="study-movie" src="/study-movie/ai-finds-danger/index.html" title="AI는 위험한 곳을 어떻게 찾을까? 1분 영상과 눌러 보기"></iframe>
+
+[큰 화면으로 보기](/study-movie/ai-finds-danger/index.html)
+
+## 더 알고 싶으면
+
+<details>
+<summary>눈 AI와 입 AI는 이름이 뭘까?</summary>
+
+| 이름 | 쉬운 말 | 받는 것 → 내놓는 것 |
+|---|---|---|
+| **LLM** | 글을 읽고 쓰는 AI | 글 → 글 |
+| **VLM** (입) | 사진도 볼 줄 아는 LLM. 예: [Qwen3-VL](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) | 사진 + 글 → 글 |
+| **이미지 인코더** (눈) | 사진을 숫자로 바꾸는 AI. 예: [SigLIP](https://huggingface.co/google/siglip-so400m-patch14-384)의 사진 쪽 | 사진 → 숫자 목록 |
+
+고르는 일은 눈, 이유를 쓰는 일은 입이 맡는다. 둘의 판단을 모아 마지막 답을 정한다.
+
+</details>
+
+<details>
+<summary>AI가 외운 건지 어떻게 알까?</summary>
+
+연습 문제를 통째로 외운 학생은 새 문제를 틀린다. AI도 "노란 모자가 보이면 추락" 같은 엉뚱한 규칙을 외울 수 있다. 이것을 **과적합**이라고 한다.
+
+그래서 문제를 다섯 묶음으로 나눠, 네 묶음으로 가르치고 **숨긴 한 묶음**으로 시험 본다. 숨기는 묶음을 바꿔 다섯 번 하는 것이 **교차 검증**이다. 거의 똑같은 사진은 한 묶음으로 같이 움직여야 답을 미리 보지 않는다. scikit-learn의 [GroupKFold](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html)가 이렇게 나눠 준다.
+
+</details>
+
+<details>
+<summary>AI의 어디를 가르칠까?</summary>
+
+| 방법 | 쉬운 말 | 고치는 양 |
+|---|---|---|
+| 판정 기준표만 | 눈은 그대로, 채점표만 새로 | 아주 적음 |
+| [LoRA](https://huggingface.co/docs/peft/main/conceptual_guides/lora) | 큰 AI는 얼려 두고 작은 안경을 씌움 | 적음 |
+| 미세 조정 | 눈 자체를 고침 | 많음 |
+
+많이 고칠수록 더 배울 수 있지만, 문제가 적으면 외우기 쉽다.
+
+</details>
+
+## 스스로 답해 보기
+
+1. 과일 사진 백만 장을 사과와 배로 나눈다면 눈과 입 중 무엇부터 써 볼까?
+2. 연습 문제를 이미 다 본 AI가 그 문제에서 95점을 받았다. 믿어도 될까?

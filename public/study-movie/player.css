@@ -1,0 +1,58 @@
+/* 모든 공부 영상이 함께 쓰는 모양. 안전 표지판 색(노랑·먹색)과 굵은 제목 글씨(Black Han Sans)를 쓴다. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191d);--ink:light-dark(#17191c,#f1f1ec);--sub:light-dark(#50555c,#b9bec6);--sign:light-dark(#ffd400,#4a3d00);--signink:light-dark(#17191c,#ffe98a);--line:light-dark(#c9ccd1,#474c54);--soft:light-dark(#f1f2f3,#24272c);--ai:light-dark(#0b57d0,#8ab4ff);--onai:light-dark(#fff,#0b1a33);--bad:light-dark(#c5221f,#ff8f86);--ok:light-dark(#0b57d0,#8ab4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1140px;margin:auto}
+h1,h2{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:20px;line-height:1.35;margin:0 0 8px}
+p{margin:8px 0;max-width:62ch}
+.hero{background:var(--sign);color:var(--signink)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px 24px;flex-wrap:wrap;margin-bottom:18px}
+.head a{color:inherit;margin-right:16px}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:20px}
+.board{background:var(--bg);color:var(--ink);border-radius:10px;padding:18px}
+.pic{border-radius:10px;overflow:hidden;background:#bfe0ff;align-self:start}
+.pic svg{display:block;width:100%;height:auto}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+button{font:inherit;font-size:16px;min-height:44px;padding:6px 16px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:4px 10px;max-width:100%}
+input[type=range]{width:100%;height:44px;accent-color:var(--ai)}
+label{display:block;font-weight:600}
+.bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:9px 0}
+.tr{height:20px;background:var(--soft);border-radius:4px;position:relative}
+.fl{height:100%;background:var(--sub);border-radius:4px;transition:width .25s}
+.fl.on{background:var(--ai)}
+.cut{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
+.num{text-align:right;white-space:nowrap;font-weight:600}
+.say{background:var(--soft);border-radius:12px;padding:12px 16px;margin:10px 0}
+.one{border-top:3px solid var(--ink);margin-top:22px;padding-top:12px;font-weight:600;max-width:none}
+.small{font-size:14px;color:var(--sub)}
+.res{display:flex;flex-wrap:wrap;gap:6px 24px;margin:14px 0;font-size:18px}.res b{font-size:26px}
+.fig{position:relative;height:330px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.q{border-top:1px solid var(--line);padding:18px 0}.q p{margin:0 0 10px;font-weight:600}.q .a{font-weight:400;margin-top:10px}
+svg text{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
+.screen{position:relative;border-radius:14px;overflow:hidden;background:#17191c}
+#stage svg{display:block;cursor:pointer;width:100%;height:auto;max-height:64vh;background:#cfeaff}
+.caption{padding:14px 22px 18px;color:#fff;text-align:center}
+.caption b{display:block;font:400 clamp(26px,4vw,44px)/1.2 "Black Han Sans","Malgun Gothic",sans-serif;color:#ffd400}
+.caption span{display:block;font-size:clamp(16px,1.8vw,20px);min-height:1.6em}
+#bigplay{white-space:nowrap;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:400 30px/1 "Black Han Sans","Malgun Gothic",sans-serif;padding:20px 34px;border:0;border-radius:99px;background:#17191c;color:#ffd400}
+#bigplay[hidden]{display:none}
+.ctrl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+#chips button{min-width:44px;padding:6px 10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:700px){.caption span{min-height:3.2em}.two,.half{grid-template-columns:minmax(0,1fr)}}
+.framed,.framed body{overflow:hidden}
+.framed .band{padding-inline:clamp(16px,4vw,40px)}
+@media(max-width:700px){#bigplay{font-size:22px;padding:14px 24px}}
+.framed #stage svg{max-height:none}
+.framed .head h1{display:none}
