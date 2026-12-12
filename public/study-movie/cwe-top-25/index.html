@@ -90,7 +90,7 @@ const SCENES=[
  line:'CWE는 실수 이름표! 순위 높은 것부터 막자.',
  draw:p=>ground+eyeBot(190,355,1,1)+mouthBot(770,355,1,chat(p))+sign(480,140,pop(p,.2)*.9,'막자')+(p>.5?word(480,300,'CWE Top 25',48):'')},
 ];
-startMovie({ scenes: SCENES, voice: false });
+startMovie({ scenes: SCENES, voice: true });
 
 // ── 25가지: MITRE 2025판 목록(2026-12-12 확인)을 쉬운 말로 옮기고 네 묶음으로 나눴다 ──
 const GROUPS=[
