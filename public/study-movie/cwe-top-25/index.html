@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코드 실수 25가지, CWE Top 25</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="../player.css" rel="stylesheet">
+<style>
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:3.2em 6.4em minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--ink)}
+.list .rank{font-weight:600;color:var(--sub)}.list .id{font-family:ui-monospace,Consolas,monospace}
+.query{font-family:ui-monospace,Consolas,monospace;background:var(--soft);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre;font-size:15px}
+.got{font-size:20px;font-weight:600;margin-top:12px}.got.bad{color:var(--bad)}.got.ok{color:var(--ok)}
+@media(max-width:700px){.list li{grid-template-columns:3em minmax(0,1fr)}.list .id{grid-column:2}.list .name{grid-column:1/-1}}
+</style></head><body>
+
+<section class="band hero" id="movie"><div class="in">
+<div class="head"><h1>코드 실수 25가지, CWE Top 25</h1><nav><a href="#try">눌러 보기</a><a href="#quiz">퀴즈</a></nav></div>
+<div id="player"></div>
+</div></section>
+
+<section class="band" id="try"><div class="in">
+<h2>25가지를 묶음으로 보기</h2>
+<p>2025판 25가지를 <b>실수의 모양</b>에 따라 네 묶음으로 나눴어요. 묶음을 눌러 보세요. (네 묶음은 이해를 돕기 위해 나눈 것이고, MITRE가 정한 분류는 아니에요.)</p>
+<div class="btns" id="group" aria-label="네 묶음"></div>
+<p id="groupSay" aria-live="polite"></p>
+<ul class="list" id="groupList"></ul>
+<p class="one">25가지는 따로 노는 실수가 아니라, <b>손님 값을 믿거나</b>, <b>확인을 빼먹거나</b>, <b>상자 크기를 넘는</b> 몇 가지 모양으로 모여요.</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="in">
+<h2>주문 메모에 이상한 글 넣어 보기</h2>
+<p>빵집 사이트는 손님이 쓴 주문 메모를 사장님 화면에 보여 줘요. <b>손님이 쓴 글</b>과 <b>보여 주는 방법</b>을 바꿔 보세요.</p>
+<p>화면(브라우저)은 <b>&lt; &gt;로 감싼 것을 글이 아니라 명령으로</b> 읽어요. 보통 글에는 이 기호가 없어서 어느 방법이든 똑같이 보여요.</p>
+<div class="btns" id="memo" aria-label="손님이 쓴 글"></div>
+<div class="btns" id="show" aria-label="보여 주는 방법"></div>
+<div class="query" id="html"></div>
+<p class="got" id="memoGot" aria-live="polite"></p>
+<p class="one">손님 글을 그대로 화면에 끼워 넣지 말고 <b>글자로 바꿔서</b> 보여 줘요. 그러면 1등 실수(XSS)가 막혀요.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>이 실수는 OWASP 어느 상자에 있을까?</h2>
+<p>OWASP Top 10의 <b>상자</b>는 위험의 큰 종류이고, CWE <b>카드</b>는 그 안의 구체적인 실수예요. 카드를 눌러 어느 상자에 있는지 보세요.</p>
+<p><b>A05 주입</b> 상자는 “손님이 쓴 글이 명령으로 바뀌는 실수”를 모은 상자예요. A05는 목록의 5번째라는 번호예요.</p>
+<div class="btns" id="card" aria-label="CWE 카드"></div>
+<div class="board" id="box" aria-live="polite" style="background:var(--soft)"></div>
+<p class="one">OWASP는 <b>큰 상자 10개</b>, CWE는 그 안에 든 <b>실수 카드</b>예요. 상자 하나에 카드가 수십 장 들어 있어요.</p>
+</div></section>
+
+<section class="band" id="quiz" style="background:var(--soft)"><div class="in"><h2>스스로 확인하기</h2><div id="qs" style="margin-top:16px"></div><p id="score" aria-live="polite" class="one"></p></div></section>
+
+<script src="../player.js"></script>
+<script>
+// ── 이 편의 그림: 빵집 사이트, 도둑, 빵, 상자, 카드 ──
+const thief=(x,y,s=1,look=1)=>at(x,y,s,`<ellipse cy="100" rx="60" ry="10" fill="${INK}" opacity=".18"/><path d="M-22 50V96M22 50V96" stroke="#30343b" stroke-width="18" stroke-linecap="round"/><rect x="-50" y="-30" width="100" height="90" rx="30" fill="#4a4f58"/><circle cy="-62" r="44" fill="#f0bd95"/><path d="M-46 -70H46V-52H-46z" fill="${INK}"/><circle cx="${-16+look*6}" cy="-61" r="7" fill="#fff"/><circle cx="${16+look*6}" cy="-61" r="7" fill="#fff"/><path d="M-44 -82a44 40 0 0 1 88 0z" fill="#30343b"/>`);
+const site=(x,y,w,h,addr,body='')=>`<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="18" fill="#fff" stroke="${INK}" stroke-width="6"/><path d="M0 70H${w}" stroke="${INK}" stroke-width="4"/><circle cx="34" cy="35" r="10" fill="#ff6b5b"/><circle cx="64" cy="35" r="10" fill="#ffd400"/><rect x="92" y="14" width="${w-114}" height="42" rx="21" fill="#f1f2f3"/><text x="114" y="46" font-size="28" fill="${INK}" style="font-family:ui-monospace,Consolas,monospace">${addr}</text>${body}</g>`;
+const bread=(x,y,s=1)=>at(x,y,s,`<ellipse rx="46" ry="30" fill="#d9903d"/><path d="M-26 -8q10-14 20 0M2 -10q10-14 20 0" stroke="#a8692f" stroke-width="6" fill="none"/>`);
+const card=(x,y,s,text,fill='#fff')=>s<=0?'':at(x,y,s,`<rect x="-90" y="-50" width="180" height="100" rx="12" fill="${fill}" stroke="${INK}" stroke-width="6"/>`+word(0,16,text,44));
+const crack=(x,y,g)=>`<path d="M${x} ${y}l${18*g} ${30*g}l${-22*g} ${26*g}l${20*g} ${34*g}" stroke="${INK}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+const ground=`<rect y="470" width="960" height="70" fill="#d8d2c4"/>`;
+
+const SCENES=[
+{title:'빵집이 털렸어',
+ line:'빵집 사이트가 털렸어! 범인은 코드 속 작은 실수야.',
+ draw:p=>{const g=seg(p,.15,.45),w=seg(p,.45,.85);return ground+site(260,60,440,340,'bread.shop',bread(150,200)+bread(290,200)+word(220,300,'빵집',56))+crack(500,170,g)+thief(80+w*170,360,1,1)+eyeBot(850,355,.9,-1)+(p>.6?talk(830,130,'어디로?'):'');}},
+{title:'실수에 번호표',
+ line:'MITRE는 실수마다 번호를 붙였어. 이게 CWE야!',
+ draw:p=>{const s=pop(p,.25);return ground+site(80,60,440,340,'bread.shop',bread(150,200)+bread(290,200))+crack(320,170,1)+(s>0?`<path d="M335 240L560 200" stroke="${INK}" stroke-width="5" stroke-dasharray="10 8"/>`:'')+card(680,200,s,'CWE-89','#ffd400')+(p>.55?word(680,320,'실수 번호',44):'')+mouthBot(820,380,.75,chat(p));}},
+{title:'사고를 세었어',
+ line:'사고 3만 9천 건에서 자주, 크게 다친 순서로 뽑았어!',
+ draw:p=>{const c=seg(p,.05,.4),b=seg(p,.4,.85);let pile='';for(let k=0;k<6;k++)pile+=at(170+(k%2)*24,380-k*34*c,1,`<rect x="-80" y="-24" width="160" height="48" rx="8" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M-60 0H40" stroke="#c5221f" stroke-width="6"/>`);const H=[300,150,90,80,70];return ground+pile+word(180,120,'39,080건',48)+H.map((h,k)=>`<rect x="${420+k*96}" y="${460-h*b}" width="66" height="${h*b}" rx="8" fill="${k?'#2f74e6':'#c5221f'}"/>`+(b>.9?word(453+k*96,450-h-10,k+1,44):'')).join('');}},
+{title:'글에 명령 넣기',
+ line:'주문 칸에 명령을 끼워 넣으면 가게가 그대로 따라 해!',
+ draw:p=>{const t='<script>',n=Math.round(t.length*seg(p,.1,.4)),r=pop(p,.55);return ground+`<rect x="60" y="110" width="480" height="90" rx="45" fill="#fff" stroke="${INK}" stroke-width="6"/>`+word(300,90,'주문 메모',44)+`<text x="100" y="172" font-size="44" fill="#c5221f" style="font-family:ui-monospace,Consolas,monospace">${t.slice(0,n).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</text>`+thief(300,370,.9,1)+(r>0?at(720,260,r,`<rect x="-160" y="-110" width="320" height="220" rx="16" fill="#fff" stroke="${INK}" stroke-width="6"/>`+word(0,-20,'사장님 화면',44)+word(0,60,'실행됨!',56,'#c5221f')):'');}},
+{title:'권한 빠짐',
+ line:'주문번호만 바꿨는데 남의 주문이 열렸어!',
+ draw:p=>{const swap=p>.35,r=pop(p,.5);return ground+site(80,60,560,360,swap?'shop/order/102':'shop/order/101',`<rect x="60" y="110" width="200" height="210" rx="10" fill="${swap?'#ffe2df':'#f1f2f3'}"/>`+word(160,190,swap?'남의':'내',44,swap?'#c5221f':INK)+word(160,250,'주문',44,swap?'#c5221f':INK))+thief(800,360,1,-1)+(swap&&r>0?at(800,150,r,`<path d="M0 -60L60 50H-60z" fill="#c5221f"/>`+word(0,36,'!',70,'#fff')):'');}},
+{title:'메모리 실수',
+ line:'4칸 상자에 5개를 넣으면 옆 칸이 망가져!',
+ draw:p=>{let b='';for(let k=0;k<5;k++){const q=seg(p,.08+k*.12,.18+k*.12);b+=q>0?bread(150+k*130,300,q*.95):'';}const over=p>.68;return ground+`<rect x="80" y="240" width="520" height="120" rx="10" fill="none" stroke="${INK}" stroke-width="8"/>`+[1,2,3].map(k=>`<path d="M${80+k*130} 240V360" stroke="${INK}" stroke-width="5"/>`).join('')+`<rect x="620" y="240" width="260" height="120" rx="10" fill="${over?'#ffe2df':'#e7f0fe'}" stroke="${INK}" stroke-width="8"/>`+word(340,200,'4개 상자',44)+word(750,200,'다음 상자',44)+(over?word(750,430,'망가짐!',52,'#c5221f'):'')+b;}},
+{title:'그 밖: 경로 조작',
+ line:'../ 한 줄로 창고 밖 서랍까지 열었어!',
+ draw:p=>{const c=seg(p,.25,.6),o=seg(p,.6,.8);const drawer=(x,y,label,open,col)=>`<rect x="${x}" y="${y}" width="260" height="110" rx="10" fill="${col}" stroke="${INK}" stroke-width="6"/><rect x="${x+20+open*60}" y="${y+20}" width="220" height="70" rx="8" fill="#fff" stroke="${INK}" stroke-width="4"/>`+word(x+130+open*60,y+72,label,44);return ground+drawer(560,90,'비밀',o,'#ffe2df')+drawer(560,300,'사진',0,'#f1f2f3')+`<text x="60" y="140" font-size="48" fill="#c5221f" style="font-family:ui-monospace,Consolas,monospace">../비밀</text>`+thief(200+c*140,370,.9,1)+(c>0?`<path d="M520 350C440 300 440 200 540 150" stroke="#c5221f" stroke-width="8" fill="none" stroke-dasharray="${300*c} 400"/>`:'');}},
+{title:'막는 법',
+ line:'값은 따로 넘기고, 권한은 매번 확인해!',
+ draw:p=>{const a=seg(p,.1,.4),s=pop(p,.55);const env=(x,label,col)=>at(x,260,1,`<rect x="-130" y="-90" width="260" height="180" rx="12" fill="${col}" stroke="${INK}" stroke-width="6"/><path d="M-130 -90L0 10L130 -90" stroke="${INK}" stroke-width="6" fill="none"/>`+word(0,70,label,44));return ground+env(240-80*(1-a),'명령','#e7f0fe')+env(560+80*(1-a),'손님 값','#fff8e6')+sign(400,110,s*.7,'따로')+eyeBot(830,355,.9,-1);}},
+{title:'OWASP는 큰 상자',
+ line:'OWASP는 큰 상자 10개, CWE는 그 안의 카드야!',
+ draw:p=>{const C=['CWE-79','CWE-89','CWE-78'];return ground+`<path d="M260 230H700L670 460H290z" fill="#a8692f" stroke="${INK}" stroke-width="8"/>`+word(480,380,'A05 주입',56,'#fff')+C.map((t,k)=>{const q=seg(p,.15+k*.2,.35+k*.2);return q>=1?'':card(300+k*180,80+q*170,1-q*.4,t);}).join('')+(p>.8?word(480,180,'카드 37장',44):'')+mouthBot(850,380,.7,chat(p));}},
+{title:'정리',
+ line:'CWE는 실수 이름표! 순위 높은 것부터 막자.',
+ draw:p=>ground+eyeBot(190,355,1,1)+mouthBot(770,355,1,chat(p))+sign(480,140,pop(p,.2)*.9,'막자')+(p>.5?word(480,300,'CWE Top 25',48):'')},
+];
+startMovie({ scenes: SCENES, voice: false });
+
+// ── 25가지: MITRE 2025판 목록(2026-12-12 확인)을 쉬운 말로 옮기고 네 묶음으로 나눴다 ──
+const GROUPS=[
+{name:'끼워 넣기',say:'손님이 쓴 글이 코드나 명령으로 바뀌는 실수예요. 5개예요.',items:[
+ [1,'CWE-79','XSS: 남의 화면에서 스크립트가 실행됨'],[2,'CWE-89','SQL 주입: 입력이 DB 질문을 바꿈'],[9,'CWE-78','OS 명령 주입: 입력이 서버 명령이 됨'],[10,'CWE-94','코드 주입: 입력이 프로그램 코드로 실행됨'],[23,'CWE-77','명령 주입: 명령 속 특수 기호를 안 걸러냄']]},
+{name:'권한 빠짐',say:'“너 이거 해도 돼?”를 안 묻거나 잘못 묻는 실수예요. 6개예요.',items:[
+ [3,'CWE-352','CSRF: 다른 사이트가 내 로그인으로 요청을 보냄'],[4,'CWE-862','권한 확인을 아예 안 함'],[17,'CWE-863','권한 확인을 틀리게 함'],[19,'CWE-284','접근 통제 전반이 잘못됨'],[21,'CWE-306','중요한 기능에 로그인 확인이 없음'],[24,'CWE-639','주소의 번호만 바꾸면 남의 것이 열림']]},
+{name:'메모리 실수',say:'상자 크기보다 많이 넣거나 버린 상자를 다시 쓰는 실수예요. 주로 C/C++에서 생겨요. 7개예요.',items:[
+ [5,'CWE-787','칸 밖에 씀'],[7,'CWE-416','버린 메모리를 다시 씀'],[8,'CWE-125','칸 밖을 읽음'],[11,'CWE-120','크기 확인 없이 복사함 (버퍼 넘침)'],[13,'CWE-476','빈 곳(NULL)을 가리키는데 씀'],[14,'CWE-121','스택에서 넘침'],[16,'CWE-122','힙에서 넘침']]},
+{name:'그 밖',say:'파일·데이터·자원을 너무 믿거나 너무 많이 내주는 실수예요. 7개예요.',items:[
+ [6,'CWE-22','경로 조작: ../로 허락된 폴더 밖을 엶'],[12,'CWE-434','위험한 파일을 그대로 올리게 둠'],[15,'CWE-502','믿을 수 없는 데이터를 객체로 되살림'],[18,'CWE-20','입력을 제대로 검사하지 않음'],[20,'CWE-200','민감정보를 보면 안 될 사람에게 보여 줌'],[22,'CWE-918','SSRF: 서버가 시키는 대로 내부 주소에 요청함'],[25,'CWE-770','개수·크기 제한 없이 자원을 내줌']]},
+];
+function showGroup(i){
+ markPressed($('group'),i);const g=GROUPS[i];
+ $('groupSay').textContent=g.say;
+ $('groupList').innerHTML=g.items.map(([r,id,name])=>`<li><span class="rank">${r}위</span><span class="id">${id}</span><span class="name">${name}</span></li>`).join('');
+}
+makeButtons($('group'),GROUPS.map(g=>`${g.name} (${g.items.length})`),showGroup);showGroup(0);
+
+// ── 주문 메모: 예시 화면 코드이며 실제 서비스 코드가 아니다 ──
+const MEMOS=['크림빵 많이 주세요',"<script>훔치기()<\/script>"];let memoIndex=0,asText=false;
+const escapeHtml=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function showMemo(){
+ markPressed($('memo'),memoIndex);markPressed($('show'),asText?1:0);
+ const text=MEMOS[memoIndex],weird=memoIndex===1;
+ $('html').textContent=asText?`<p>${escapeHtml(text)}</p>`:`<p>${text}</p>`;
+ const got=$('memoGot');
+ if(!weird){got.className='got ok';got.textContent=asText?'“크림빵 많이 주세요”가 그대로 보여요. 글자로 바꿔도 보통 글은 똑같아요.':'“크림빵 많이 주세요”가 보여요. 보통 글이라 티가 안 나요. 이상한 글을 넣어 보세요.';return;}
+ got.className=asText?'got ok':'got bad';
+ got.textContent=asText?'화면에 <script>… 라는 글자만 보여요. 실행되지 않아요. (안전)':'뚫렸어요! 사장님 화면에서 훔치기()가 실행돼요. (1위 XSS, CWE-79)';
+}
+makeButtons($('memo'),['보통 글','이상한 글'],i=>{memoIndex=i;showMemo();});
+makeButtons($('show'),['그대로 끼워 넣기','글자로 바꿔서 보여 주기'],i=>{asText=i===1;showMemo();});showMemo();
+
+// ── CWE 카드 → OWASP 2025 상자 (A01·A05 공식 페이지의 연결된 CWE 목록, 2026-12-12 확인) ──
+const CARDS=[
+ ['CWE-79 XSS','A05 주입','손님 글이 화면 코드로 끼어드는 실수라서 주입 상자에 있어요. 이 상자에는 CWE가 37개 들어 있어요.'],
+ ['CWE-89 SQL 주입','A05 주입','손님 글이 DB 질문으로 끼어드는 실수예요. 주입 상자의 대표 카드예요.'],
+ ['CWE-22 경로 조작','A01 접근 통제 실패','허락되지 않은 폴더까지 열리니까 접근 통제 상자에 있어요. 이 상자에는 CWE가 40개 들어 있어요.'],
+ ['CWE-862 권한 확인 빠짐','A01 접근 통제 실패','“이 사람이 해도 되나?”를 안 물었으니 접근 통제 상자에 있어요.'],
+ ['CWE-787 칸 밖에 쓰기','A01·A05 상자에는 없어요','메모리 실수는 주로 C/C++ 프로그램 문제예요. 웹 위험을 묶은 OWASP의 A01·A05 상자 목록에서는 찾지 못했어요.'],
+];
+function showCard(i){
+ markPressed($('card'),i);const [name,box,why]=CARDS[i];
+ $('box').innerHTML=`<p style="font-size:22px;font-weight:600;margin:0 0 8px">${name} → ${box}</p><p style="margin:0">${why}</p>`;
+}
+makeButtons($('card'),CARDS.map(c=>c[0]),showCard);showCard(0);
+
+makeQuiz([
+{ask:'CWE Top 25는 무엇을 세어서 뽑았을까요?',choices:['보안 전문가 투표','실제 공개된 사고 기록','검색이 많이 된 단어'],answer:1,why:'1년 동안 공개된 사고 기록(CVE) 39,080건에서 원인이 된 실수를 셌어요.'},
+{ask:'OWASP Top 10과 CWE Top 25는 어떻게 다를까요?',choices:['같은 목록이에요','OWASP는 큰 상자, CWE는 그 안의 카드예요','CWE가 더 오래됐을 뿐이에요'],answer:1,why:'OWASP 상자 하나에 CWE가 수십 개 들어 있어요. 예를 들어 A05 주입 상자에는 37개가 있어요.'},
+{ask:'2025판 1등은 무엇일까요?',choices:['SQL 주입','XSS','버퍼 넘침'],answer:1,why:'XSS(CWE-79)가 1등이에요. SQL 주입(CWE-89)은 2등이에요.'},
+{ask:'주문번호만 바꿔 남의 주문을 봤다면 어느 묶음일까요?',choices:['끼워 넣기','권한 빠짐','메모리 실수'],answer:1,why:'서버가 “이 사람이 이 주문의 주인인가?”를 확인하지 않았어요. 24위 CWE-639에 해당해요.'},
+{ask:'Java로 만든 서비스에서 버퍼 넘침을 크게 걱정해야 할까요?',choices:['네, 1순위예요','아니요, 언어가 칸 밖 쓰기를 먼저 막아 줘요'],answer:1,why:'Java는 칸 밖에 쓰려 하면 오류를 내고 멈춰요. 버퍼 넘침은 주로 C/C++ 문제예요. 다만 Java도 NULL 실수로 프로그램이 멈출 수는 있어요.'},
+]);
+</script></body></html>
