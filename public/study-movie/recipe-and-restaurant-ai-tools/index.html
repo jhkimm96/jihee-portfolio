@@ -46,7 +46,7 @@
 <script src="../player.js"></script>
 <script>
 const picture=(name,x,y,w,h=w)=>`<image href="img/${name}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-const thick=(x,y,text,size,fill=INK)=>word(x,y,text,size,fill).replace('엌',`<tspan stroke="${fill}" stroke-width="${Math.round(size/22)}" stroke-linejoin="round">엌</tspan>`); // 굵은 글꼴에 없는 '엌'만 테두리로 두껍게
+const thick=(x,y,text,size,fill=INK)=>word(x,y,text,size,fill).replace('엌','<tspan font-weight="700">엌</tspan>'); // 굵은 글꼴에 없는 '엌'은 다른 글꼴로 대신 나오니 굵게 지정한다
 
 const jellyBuild=(p)=>`<g opacity="${seg(p,.15,.3)}"><path d="M-80 10Q-80 -100 0 -100Q80 -100 80 10Z" fill="#f4a3d8" stroke="${INK}" stroke-width="6"/></g><g opacity="${seg(p,.4,.6)}"><path d="M-50 10Q-60 60 -40 100M-16 10Q-26 60 -8 100M16 10Q26 60 8 100M50 10Q60 60 40 100" fill="none" stroke="#f4a3d8" stroke-width="12" stroke-linecap="round"/></g><g opacity="${seg(p,.65,.8)}"><circle cx="-26" cy="-40" r="8" fill="${INK}"/><circle cx="26" cy="-40" r="8" fill="${INK}"/></g>`;
 const kitchenBook=(opacity=1)=>`<g opacity="${opacity}"><rect x="-120" y="-110" width="240" height="220" rx="16" fill="#fff" stroke="${INK}" stroke-width="8"/><path d="M0 -110V110" stroke="${INK}" stroke-width="6"/>${word(0,16,'레시피',50)}</g>`;
