@@ -64,6 +64,12 @@ export const studyRoadmap: StudyRoadmapTrack[] = [
     title: 'AI 이해와 활용',
     description: 'AI 도구가 어떤 재료와 순서로 만들어지고 어떻게 쓰이는지 익힙니다.',
     categories: ['ai']
+  },
+  {
+    step: 8,
+    title: '보안',
+    description: '웹에서 자주 뚫리는 길을 알고, 만들기 전에 입구마다 막는 법을 익힙니다.',
+    categories: ['security']
   }
 ]
 
@@ -142,7 +148,8 @@ export const studyReadingOrder: Record<string, string[]> = {
     'reconciliation-and-result-verification', 'failed-delivery-and-idempotent-retry',
     'job-step-and-restart-identity'
   ],
-  ai: ['recipe-and-restaurant-ai-tools', 'ai-finds-danger']
+  ai: ['recipe-and-restaurant-ai-tools', 'ai-finds-danger'],
+  security: ['owasp-top-10']
 }
 
 export function orderStudyPosts<T extends { slug: string }>(posts: T[], category: string): T[] {

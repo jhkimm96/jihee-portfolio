@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>웹은 어디로 자주 뚫릴까? OWASP Top 10</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="../player.css" rel="stylesheet">
+<style>
+.tenbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}
+.tenbtns button{min-height:64px;font-size:15px;line-height:1.25}
+.item h3{margin:0 0 8px;font-size:22px}.item dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px 14px;margin:0}.item dt{font-weight:600;color:var(--sub)}.item dd{margin:0}
+.query{font-family:ui-monospace,Consolas,monospace;background:var(--soft);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre;font-size:15px}
+.got{font-size:20px;font-weight:600;margin-top:12px}.got.bad{color:var(--bad)}.got.ok{color:var(--ok)}
+@media(max-width:700px){.tenbtns{grid-template-columns:repeat(2,minmax(0,1fr))}.item dl{grid-template-columns:minmax(0,1fr)}.item dt{margin-top:6px}}
+</style></head><body>
+
+<section class="band hero" id="movie"><div class="in">
+<div class="head"><h1>웹은 어디로 자주 뚫릴까? OWASP Top 10</h1><nav><a href="#try">눌러 보기</a><a href="#quiz">퀴즈</a></nav></div>
+<div id="player"></div>
+</div></section>
+
+<section class="band" id="try"><div class="in">
+<h2>열 가지를 하나씩 눌러 보기</h2>
+<p>OWASP Top 10 2025판이에요. 번호를 눌러 <b>빵집 사이트에서는 어떻게 벌어지는지</b>, <b>어떻게 막는지</b> 보세요.</p>
+<div class="tenbtns" id="ten" aria-label="열 가지 항목"></div>
+<div class="board item" id="item" aria-live="polite" style="background:var(--soft)"></div>
+<p class="one">1등은 “남의 것을 볼 수 있는 문제”예요. 자주 뚫리는 길은 대부분 <b>밖에서 들어온 값을 믿을 때</b> 생겨요.</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="in">
+<h2>주문 번호를 바꿔 보기</h2>
+<p>나는 17번 주문을 한 손님이에요. 주소의 번호를 바꾸고, 가게가 <b>“이 주문이 네 것이 맞니?”</b>를 확인하는지 켜고 꺼 보세요.</p>
+<div class="btns" id="orderNo" aria-label="주문 번호"></div>
+<div class="btns" id="guard" aria-label="권한 확인"></div>
+<div class="query" id="orderUrl"></div>
+<p class="got" id="orderGot" aria-live="polite"></p>
+<p class="one">번호를 숨기는 걸로는 못 막아요. 가게가 매번 “누구의 것인지”를 직접 확인해야 해요.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>검색칸에 이상한 글 넣어 보기</h2>
+<p>손님이 쓴 글을 가게 창고(데이터베이스)에 묻는 명령에 넣어요. <b>넣는 방법</b>을 바꿔 보세요.</p>
+<div class="btns" id="typed" aria-label="손님이 쓴 글"></div>
+<div class="btns" id="how" aria-label="넣는 방법"></div>
+<div class="query" id="sql"></div>
+<p class="got" id="sqlGot" aria-live="polite"></p>
+<p class="one">손님의 글은 명령에 이어 붙이지 말고 <b>값으로 따로</b> 넘겨요. 그러면 이상한 글도 그냥 글자로만 찾아요.</p>
+</div></section>
+
+<section class="band" id="quiz" style="background:var(--soft)"><div class="in"><h2>스스로 확인하기</h2><div id="qs" style="margin-top:16px"></div><p id="score" aria-live="polite" class="one"></p></div></section>
+
+<script src="../player.js"></script>
+<script>
+// ── 이 편의 그림: 빵집 사이트, 도둑, 문 ──
+const thief=(x,y,s=1,look=1)=>at(x,y,s,`<ellipse cy="100" rx="60" ry="10" fill="${INK}" opacity=".18"/><path d="M-22 50V96M22 50V96" stroke="#30343b" stroke-width="18" stroke-linecap="round"/><rect x="-50" y="-30" width="100" height="90" rx="30" fill="#4a4f58"/><circle cy="-62" r="44" fill="#f0bd95"/><path d="M-46 -70H46V-52H-46z" fill="${INK}"/><circle cx="${-16+look*6}" cy="-61" r="7" fill="#fff"/><circle cx="${16+look*6}" cy="-61" r="7" fill="#fff"/><path d="M-44 -82a44 40 0 0 1 88 0z" fill="#30343b"/>`);
+const site=(x,y,w,h,addr,body='')=>`<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="18" fill="#fff" stroke="${INK}" stroke-width="6"/><path d="M0 70H${w}" stroke="${INK}" stroke-width="4"/><circle cx="34" cy="35" r="10" fill="#ff6b5b"/><circle cx="64" cy="35" r="10" fill="#ffd400"/><rect x="92" y="14" width="${w-114}" height="42" rx="21" fill="#f1f2f3"/><text x="114" y="46" font-size="28" fill="${INK}" style="font-family:ui-monospace,Consolas,monospace">${addr}</text>${body}</g>`;
+const bread=(x,y,s=1)=>at(x,y,s,`<ellipse rx="46" ry="30" fill="#d9903d"/><path d="M-26 -8q10-14 20 0M2 -10q10-14 20 0" stroke="#a8692f" stroke-width="6" fill="none"/>`);
+const door=(x,y,open,label='')=>`<g transform="translate(${x} ${y})"><rect x="-80" y="-170" width="160" height="240" fill="#3d2a1a"/><g transform="skewY(${open*-12}) scale(${1-open*.75} 1)"><rect x="-80" y="-170" width="160" height="240" rx="6" fill="#a8692f" stroke="${INK}" stroke-width="6"/><circle cx="50" cy="-40" r="10" fill="#ffd400"/></g>${label?`<rect x="-70" y="-235" width="140" height="56" rx="10" fill="#ffd400" stroke="${INK}" stroke-width="5"/>`+word(0,-192,label,36):''}</g>`;
+const lock=(x,y,open,color='#ffd400')=>at(x,y,1,`<path d="M-30 -10V-40a30 30 0 0 1 60 0V${-10-open*40}" transform="translate(${open*40} 0)" stroke="${INK}" stroke-width="12" fill="none"/><rect x="-48" y="-14" width="96" height="80" rx="14" fill="${color}" stroke="${INK}" stroke-width="6"/>`);
+const ground=`<rect y="470" width="960" height="70" fill="#d8d2c4"/>`;
+
+const SCENES=[
+{title:'빵집 사이트 오픈',
+ line:'빵집 사이트를 열었는데 도둑이 와! 도둑이 자주 쓰는 길 10개, 목록이 있대!',
+ draw:p=>{const w=seg(p,.1,.5);return ground+site(300,60,440,330,'bread.shop',bread(150,190)+bread(290,190)+word(220,290,'빵집',56))+thief(80+w*120,360,1,1)+eyeBot(850,355,.9,-1)+(p>.55?at(500,470,pop(p,.55),`<rect x="-150" y="-50" width="300" height="80" rx="16" fill="#ffd400" stroke="${INK}" stroke-width="8"/>`+word(0,12,'TOP 10',56)):'');}},
+{title:'1등: 남의 주문 보기',
+ line:'주소의 17을 18로 바꿨더니 남의 주문이 보여! 이게 1등, 접근 통제 실패야.',
+ draw:p=>{const swap=p>.35,r=pop(p,.5);return ground+site(80,60,560,360,swap?'shop/order/18':'shop/order/17',`<rect x="60" y="110" width="200" height="210" rx="10" fill="${swap?'#ffe2df':'#f1f2f3'}"/>`+word(160,190,swap?'남의':'내',44,swap?'#c5221f':INK)+word(160,250,'주문',44,swap?'#c5221f':INK))+thief(800,360,1,-1)+(swap&&r>0?at(800,150,r,`<path d="M0 -60L60 50H-60z" fill="#c5221f"/>`+word(0,36,'!',70,'#fff')):'');}},
+{title:'2등: 문을 열어 둠',
+ line:'연습할 때 쓰던 설정을 켠 채로 가게를 열었어. 이게 2등, 보안 설정 오류야.',
+ draw:p=>{const o=seg(p,.3,.55),w=seg(p,.55,.9);return ground+door(480,400,o,'연습중')+thief(140+w*260,360,1,1)+mouthBot(820,355,.9,p<.3?chat(p):.1)+(p<.3?talk(790,140,'괜찮겠지?'):'');}},
+{title:'명령을 넣어 버림',
+ line:'검색칸에 이상한 글을 넣었더니 창고가 통째로 열려! 이게 주입이야.',
+ draw:p=>{const t="' OR 1=1",n=Math.round(t.length*seg(p,.1,.4)),o=seg(p,.5,.7);let b='';for(let k=0;k<8;k++)b+=bread(560+(k%4)*90,300-Math.floor(k/4)*70,o*.9);return ground+`<rect x="60" y="120" width="420" height="80" rx="40" fill="#fff" stroke="${INK}" stroke-width="6"/><text x="100" y="175" font-size="40" fill="#c5221f" style="font-family:ui-monospace,Consolas,monospace">${t.slice(0,n).replace(/'/g,'&#39;')}</text>`+thief(250,370,.9,1)+`<rect x="500" y="140" width="400" height="220" rx="14" fill="#a8692f" stroke="${INK}" stroke-width="6" opacity="${.3+.7*(1-o)}"/>`+b+(o>.8?word(700,440,'전부 나옴',48,'#c5221f'):'');}},
+{title:'비밀번호가 그대로',
+ line:'비밀번호를 그냥 글자로 적어 뒀어. 장부만 보면 다 들켜! 암호화 실패야.',
+ draw:p=>{const o=seg(p,.2,.45),lock_=p>.65;return ground+`<rect x="120" y="90" width="460" height="330" rx="14" fill="#fff8e6" stroke="${INK}" stroke-width="6"/>`+word(350,160,'손님 장부',44)+`<g opacity="${o}">`+(lock_?word(350,270,'x9$Q…',56,'#0b57d0')+word(350,360,'알아볼 수 없음',40,'#0b57d0'):word(350,270,'bread1234',56,'#c5221f')+word(350,360,'다 보임!',44,'#c5221f'))+`</g>`+thief(760,360,1,-1)+(lock_?sign(760,130,pop(p,.68)*.8,'가림'):'');}},
+{title:'사 온 재료에 벌레',
+ line:'남이 만든 부품을 그냥 가져다 썼다가 벌레까지 들어왔어. 공급망 실패야.',
+ draw:p=>{const o=seg(p,.25,.45),b=seg(p,.45,.85);let bugs='';for(let k=0;k<4;k++){const q=seg(p,.45+k*.08,.6+k*.08);bugs+=at(330+k*60*q+40,330-q*(60+k*20),q,`<ellipse rx="18" ry="12" fill="#2f7d32"/><path d="M-14 -10l-10-10M14 -10l10-10" stroke="${INK}" stroke-width="4"/>`);}return ground+at(300,360,1,`<path d="M-110 -110H110L90 110H-90z" fill="#f3e6c8" stroke="${INK}" stroke-width="6"/><path d="M-110 -110q110 ${-40*o} 220 0" stroke="${INK}" stroke-width="6" fill="#f3e6c8"/>`+word(0,20,'부품',56))+bugs+mouthBot(760,355,1,b>0?.8:.2)+(b>.3?talk(740,140,'벌레다!'):'');}},
+{title:'실패하면 열림',
+ line:'오류가 나니까 문이 열린 채로 멈췄어! 2025판에 새로 생긴 10번이야.',
+ draw:p=>{const ring=p>.15&&p<.9&&Math.sin(p*60)>0,o=seg(p,.35,.6);return ground+(ring?`<rect width="960" height="470" fill="#c5221f" opacity=".12"/>`:'')+word(480,110,'오류!',70,'#c5221f')+lock(480,330,o,o>.5?'#ffb3ab':'#ffd400')+thief(150,360,1,1)+(o>.6?talk(780,200,'열렸네?',-1):'');}},
+{title:'입구마다 시험해요',
+ line:'입구마다 세 번 두드려 봐. 로그인 없이, 남의 번호로, 이상한 값으로!',
+ draw:p=>{const L=['로그인 X','남의 번호','이상한 값'];return ground+L.map((t,k)=>{const q=seg(p,.15+k*.22,.3+k*.22);return door(180+k*300,420,0)+word(180+k*300,140,t,40)+(q>0?at(180+k*300,320,pop(p,.15+k*.22),`<circle r="62" fill="#fff" stroke="#0b57d0" stroke-width="10"/>`+word(0,16,'막힘',40,'#0b57d0')):'');}).join('');}},
+{title:'입구부터 적어요',
+ line:'만들기 전에 값이 들어오는 입구를 다 적어 봐. 빠진 문이 없게!',
+ draw:p=>{const rows=['주소 뒤 번호','검색칸','파일 올리기','로그인 칸'];return ground+`<rect x="80" y="60" width="480" height="400" rx="16" fill="#fff" stroke="${INK}" stroke-width="6"/>`+word(320,130,'입구 목록',52)+rows.map((t,k)=>{const y=200+k*65,q=pop(p,.1+k*.15);return `<rect x="120" y="${y-40}" width="400" height="54" rx="10" fill="#f1f2f3"/>`+`<text x="140" y="${y}" font-size="32" fill="${INK}" font-weight="600">${t}</text>`+(q>0?at(480,y-12,q,`<circle r="20" fill="#0b57d0"/><path d="M-9 0l6 7 12-14" stroke="#fff" stroke-width="5" fill="none"/>`):'');}).join('')+eyeBot(760,355,1.05,-1)+(p>.7?talk(760,120,'다 막자!'):'');}},
+{title:'목록은 바뀌어요',
+ line:'지금은 2025판이 최신이야. 새 판이 나오면 다시 확인하자!',
+ draw:p=>{const f=seg(p,.2,.5),y=f<.5?'2021':'2025';return ground+at(330,260,1,`<g transform="scale(1 ${Math.max(.05,Math.abs(1-2*f))})"><rect x="-150" y="-150" width="300" height="300" rx="20" fill="#fff" stroke="${INK}" stroke-width="8"/><rect x="-150" y="-150" width="300" height="70" rx="20" fill="#c5221f"/>${word(0,40,y,90)}</g>`)+eyeBot(640,355,.9,-1)+mouthBot(820,355,.9,p>.55?chat(p):.2)+(p>.55?talk(720,110,'다시 보자!'):'');}},
+];
+startMovie({ scenes: SCENES, voice: false });
+
+// ── 열 가지 카드: 공식 2025판 페이지를 쉬운 말로 옮겼다 ──
+const TEN=[
+['A01','접근 통제 실패','주소의 주문 번호를 바꾸면 남의 주문이 보여요. 손님이 사장 화면 주소를 직접 쳐서 들어가요.','처음엔 모두 막고 필요한 것만 열어요. “누구의 것인지” 확인은 서버에서 해요.'],
+['A02','보안 설정 오류','연습용 설정이나 처음 받은 관리자 비밀번호를 그대로 둔 채 가게를 열어요.','쓰지 않는 기능은 빼고, 설정을 자동으로 똑같이 맞춰요. 비밀번호는 곳마다 달라요.'],
+['A03','소프트웨어 공급망 실패','가져다 쓴 남의 부품(라이브러리)이나 그 업데이트에 나쁜 코드가 섞여 들어와요.','쓰는 부품 목록을 갖고 믿을 만한 곳에서만 받아요. 새 버전은 조금씩 나눠 내보내요.'],
+['A04','암호화 실패','비밀번호를 그냥 글자로 적거나, 주고받는 길을 잠그지 않아 엿볼 수 있어요.','주고받는 길은 TLS로 잠그고, 비밀번호는 Argon2처럼 느린 방식으로 바꿔 저장해요.'],
+['A05','주입','검색칸에 쓴 글이 창고에 묻는 명령으로 바뀌어 창고가 통째로 열려요.','손님의 글은 명령에 이어 붙이지 않고 값으로 따로 넘겨요.'],
+['A06','안전하지 않은 설계','빵 예약 개수에 한도가 없어 한 사람이 몇 번 만에 다 예약해 버려요.','만들기 전에 “어떻게 악용될까”를 먼저 따져 봐요(위협 모델링).'],
+['A07','인증 실패','다른 사이트에서 새어 나간 비밀번호로 계속 로그인을 시도해 들어와요.','두 단계 로그인을 쓰고, 새어 나간 비밀번호는 못 쓰게 해요.'],
+['A08','소프트웨어·데이터 무결성 실패','검사하지 않은 업데이트나 손님이 보낸 데이터를 그대로 믿고 실행해요.','서명을 확인하고, 믿을 수 없는 곳에서 온 데이터는 실행하지 않아요.'],
+['A09','보안 기록·알림 실패','누가 들어왔는지 기록이 없어 몇 년 동안 털린 줄도 몰라요.','로그인 실패·권한 실패를 기록하고, 이상하면 알림이 오게 해요.'],
+['A10','예외 상황 처리 실수','빵값을 결제하다 중간에 오류가 났는데 되돌리지 않아, 돈은 나갔는데 주문이 없어요. 2025판에 새로 생겼어요.','오류가 나면 되돌리고, 실패할 땐 문을 닫는 쪽으로 멈춰요.'],
+];
+function showItem(i){
+ markPressed($('ten'),i);const [id,name,eg,fix]=TEN[i];
+ $('item').innerHTML=`<h3>${id} ${name}</h3><dl><dt>빵집에서는</dt><dd>${eg}</dd><dt>막는 법</dt><dd>${fix}</dd></dl>`;
+}
+makeButtons($('ten'),TEN.map(t=>`${t[0]}<br>${t[1]}`),showItem);showItem(0);
+
+// ── 주문 번호 바꾸기 ──
+let orderIndex=0,checking=true;
+function showOrder(){
+ markPressed($('orderNo'),orderIndex);markPressed($('guard'),checking?0:1);
+ const no=orderIndex?18:17;$('orderUrl').textContent=`bread.shop/order/${no}   (로그인한 사람: 17번 손님)`;
+ const got=$('orderGot');
+ if(!orderIndex){got.className='got ok';got.textContent='내 주문이 보여요. 맞아요.';return;}
+ got.className=checking?'got ok':'got bad';
+ got.textContent=checking?'막혔어요: “18번은 당신 주문이 아니에요.”':'뚫렸어요! 18번 손님의 이름과 주소가 보여요. (접근 통제 실패)';
+}
+makeButtons($('orderNo'),['17번 (내 주문)','18번 (남의 주문)'],i=>{orderIndex=i;showOrder();});
+makeButtons($('guard'),['주인 확인 켜기','주인 확인 끄기'],i=>{checking=i===0;showOrder();});showOrder();
+
+// ── 검색칸에 넣기: 예시 명령이며 실제 서비스 코드가 아니다 ──
+const TYPED=['단팥빵',"단팥빵' OR '1'='1"];let typedIndex=0,separate=false;
+function showSql(){
+ markPressed($('typed'),typedIndex);markPressed($('how'),separate?1:0);
+ const text=TYPED[typedIndex],weird=typedIndex===1;
+ $('sql').textContent=separate?`SELECT * FROM 빵 WHERE 이름 = ?\n값: ${text}`:`SELECT * FROM 빵 WHERE 이름 = '${text}'`;
+ const got=$('sqlGot');
+ if(!weird){got.className='got ok';got.textContent='단팥빵 1개를 찾았어요.';return;}
+ got.className=separate?'got ok':'got bad';
+ got.textContent=separate?'이름이 “단팥빵\' OR \'1\'=\'1”인 빵은 없어요. 0개. (안전)':'뚫렸어요! 뒤에 붙은 “또는 1=1”이 늘 참이라 창고의 빵이 전부 나와요. (주입)';
+}
+makeButtons($('typed'),['보통 글: 단팥빵','이상한 글'],i=>{typedIndex=i;showSql();});
+makeButtons($('how'),['그대로 이어 붙이기','값으로 따로 넘기기'],i=>{separate=i===1;showSql();});showSql();
+
+makeQuiz([
+{ask:'주소의 번호만 바꿨더니 남의 주문이 보여요. 2025판 몇 번일까요?',choices:['A01 접근 통제 실패','A05 주입','A07 인증 실패'],answer:0,why:'로그인은 제대로 했지만, 가게가 “이 주문이 네 것인지”를 확인하지 않았어요. 그래서 접근 통제 실패예요.'},
+{ask:'2025판에 새로 생긴 항목은 무엇일까요?',choices:['주입','예외 상황 처리 실수','보안 설정 오류'],answer:1,why:'A10 예외 상황 처리 실수가 새로 생겼어요. 공급망(A03)도 2021판의 “낡은 부품”을 넓힌 항목이에요.'},
+{ask:'비밀번호는 어떻게 저장해야 할까요?',choices:['그냥 글자로','되돌릴 수 없게 느린 방식(Argon2 등)으로 바꿔서'],answer:1,why:'장부가 새어 나가도 원래 비밀번호를 알아내기 어렵게 해야 해요.'},
+{ask:'입구마다 해 볼 세 가지 시험이 아닌 것은?',choices:['로그인 없이 요청하기','남의 번호로 요청하기','화면 색 바꿔 보기','이상한 값 넣기'],answer:2,why:'화면 색은 보안과 상관없어요. 나머지 셋은 입구마다 해 볼 시험이에요.'},
+{ask:'로그인한 손님이면 무엇이든 해도 될까요?',choices:['네, 로그인했으니 믿어요','아니요, 그 일을 해도 되는지 따로 확인해요'],answer:1,why:'로그인은 “누구인지”만 알려 줘요. “이 주문이 그 사람 것인지”, “사장만 하는 일인지”는 요청마다 따로 확인해야 해요(A01).'},
+]);
+</script></body></html>
