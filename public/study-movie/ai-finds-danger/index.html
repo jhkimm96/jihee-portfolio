@@ -7,11 +7,6 @@
 .who{display:grid;gap:0;margin-top:18px}
 .who>div{display:grid;grid-template-columns:7em minmax(0,1fr) 34px minmax(0,1fr);gap:14px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
 .who b{font-size:20px}.chip{background:var(--soft);border-radius:8px;padding:10px 14px}.arrow{text-align:center;color:var(--ai);font-size:22px}
-.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
-.ph{border-radius:8px;border:2px solid var(--line);padding:10px;text-align:center;font-size:15px}
-.ph.hit{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
-.ph.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
-.ph strong{display:block;font-size:22px}
 .fold{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
 .fold div{min-height:84px;border-radius:8px;display:grid;place-content:center;text-align:center;background:var(--ai);color:var(--onai);font-weight:600;transition:background .25s}
 .fold div.t{background:var(--sign);color:var(--signink)}
@@ -20,7 +15,7 @@
 .cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .card{background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden;border:4px solid var(--ok);text-align:center}
 .card.no{border-color:var(--bad)}.card svg{display:block;width:100%;height:auto}.card div{padding:6px;font-size:20px;font-weight:600}.card b{color:var(--ok);font-size:28px}.card.no b{color:var(--bad)}
-@media(max-width:700px){.exam{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:repeat(2,minmax(0,1fr))}.who>div{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}.who b{grid-column:1/-1}.fold{gap:4px}.fold div{min-height:64px;font-size:14px}}
+@media(max-width:700px){.exam{grid-template-columns:minmax(0,1fr)}.who>div{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}.who b{grid-column:1/-1}.fold{gap:4px}.fold div{min-height:64px;font-size:14px}}
 </style></head><body>
 
 <section class="band hero" id="movie"><div class="in">
@@ -48,11 +43,12 @@
 
 <section class="band" style="background:var(--soft)"><div class="in">
 <h2>몇 점부터 “위험하다”고 할까?</h2>
-<p>사진 8장의 추락 점수예요. <b>기준을 움직여</b> 보고, 아래 두 목표를 눌러 보세요.</p>
-<label for="cut">기준 <span id="cutv"></span></label><input id="cut" type="range" min="10" max="95" value="90">
-<div class="photos" id="photos"></div><div class="res" id="cutres" aria-live="polite"></div>
+<p>AI가 사진 8장에 위험 점수를 줬어요. <b>선을 움직여</b> 보세요. 선보다 점수가 높으면 AI는 <b>“위험해요!”</b>, 낮으면 <b>“안전해요”</b>라고 말해요.</p>
+<label for="cut">선 <span id="cutv"></span></label><input id="cut" type="range" min="10" max="95" value="90">
+<div id="line" style="overflow-x:auto"></div><p id="linesay" aria-live="polite"></p>
+<p>목표를 눌러 보세요.</p>
 <div class="btns"><button id="nomiss">하나도 놓치기 싫어요</button><button id="nofalse">헛경보는 싫어요</button></div><p id="goalsay" aria-live="polite"></p>
-<p class="one">한쪽을 0으로 만들면 다른 쪽이 늘어요. 점수가 안 갈라지는 건 기준이 아니라 AI 실력 문제라서, AI를 더 좋게 만들어요. 놓침과 헛경보를 함께 본 점수가 F1이에요.</p>
+<p class="one">한쪽을 0으로 만들면 다른 쪽이 늘어요. 점수가 안 갈라지는 건 선 문제가 아니라 AI 실력 문제라서, AI를 더 좋게 만들어요. 놓침과 헛경보를 함께 본 점수가 F1이에요.</p>
 </div></section>
 
 <section class="band hero" id="study2"><div class="in">
@@ -153,17 +149,24 @@ const SCENES=[
 ];
 startMovie({ scenes: SCENES, voice: true });
 
-const PH=[[92,1],[81,1],[74,0],[66,1],[58,1],[47,0],[35,1],[18,0]];
+const PH=[[92,1],[81,1],[74,0],[66,1],[58,1],[47,0],[35,1],[18,0]]; // [점수, 정말 위험하면 1]
+const X=v=>40+v*8.8;
 function cut(){
- const t=+$('cut').value;$('cutv').textContent=t+'점';let hit=0,miss=0,false_=0;
- $('photos').innerHTML=PH.map(([v,y])=>{const p=v>=t;if(p&&y)hit++;if(!p&&y)miss++;if(p&&!y)false_++;const w=p?(y?'찾았다':'헛경보'):(y?'놓쳤다':'통과');return `<div class="ph ${p===!!y?'hit':'wrong'}"><strong>${v}점</strong>정답은 ${y?'추락':'안전'}<br><b>${w}</b></div>`;}).join('');
- $('cutres').innerHTML=`<span>찾음 <b>${hit}</b></span><span>놓침 <b>${miss}</b></span><span>헛경보 <b>${false_}</b></span><span>F1 <b>${(2*hit/(2*hit+miss+false_)||0).toFixed(2)}</b></span>`;
- return {miss,false_};
+ const t=+$('cut').value,lineX=X(t);$('cutv').textContent=t+'점';let missed=0,falseAlarm=0;
+ const dots=PH.map(([v,danger])=>{
+  const wrong=(v>=t)!==!!danger;if(wrong){if(danger)missed++;else falseAlarm++;}
+  const x=X(v);
+  return `<circle cx="${x}" cy="110" r="27" fill="${danger?'var(--bad)':'var(--ok)'}" stroke="${wrong?'var(--ink)':'none'}" stroke-width="5"/><text x="${x}" y="116" text-anchor="middle" font-size="20" font-weight="600" fill="var(--bg)">${danger?'위험':'안전'}</text><text x="${x}" y="166" text-anchor="middle" font-size="20" fill="var(--ink)">${v}점</text>${wrong?`<text x="${x}" y="70" text-anchor="middle" font-size="40" font-weight="700" fill="var(--bad)">×</text>`:''}`;
+ }).join('');
+ $('line').innerHTML=`<svg style="min-width:640px" viewBox="0 0 960 216" role="img" aria-label="점수 순서로 선 사진 8장. 선은 ${t}점"><rect x="0" y="0" width="${lineX}" height="216" fill="var(--ok)" opacity=".1"/><rect x="${lineX}" y="0" width="${960-lineX}" height="216" fill="var(--bad)" opacity=".1"/><text x="16" y="30" font-size="24" font-weight="600" fill="var(--ink)">← 안전해요</text><text x="944" y="30" text-anchor="end" font-size="24" font-weight="600" fill="var(--ink)">위험해요! →</text><line x1="${lineX}" x2="${lineX}" y1="40" y2="184" stroke="var(--ink)" stroke-width="4" stroke-dasharray="10 6"/>${dots}<text x="${lineX}" y="208" text-anchor="middle" font-size="20" fill="var(--ink)">선 ${t}점</text></svg>`;
+ const box=$('line');box.scrollLeft=lineX/960*box.firstChild.clientWidth-box.clientWidth/2; // 좁은 화면에서 선이 늘 보이게 따라간다
+ $('linesay').textContent=missed+falseAlarm===0?'AI가 8장을 모두 맞혔어요.':`틀린 사진 ${missed+falseAlarm}장 (×). 위험한데 안전이라 한 것(놓침) ${missed}장, 안전한데 위험이라 한 것(헛경보) ${falseAlarm}장이에요.`;
+ return {missed,falseAlarm};
 }
-function aim(t,tell){$('cut').value=t;const r=cut();$('goalsay').textContent=tell(r);}
+function aim(t,tell){$('cut').value=t;$('goalsay').textContent=tell(cut());}
 $('cut').oninput=()=>{cut();$('goalsay').textContent='';};cut();
-$('nomiss').onclick=()=>aim(35,r=>`놓침은 ${r.miss}이 됐지만, 헛경보가 ${r.false_}개 생겼어요.`);
-$('nofalse').onclick=()=>aim(75,r=>`헛경보는 ${r.false_}이 됐지만, 놓친 사진이 ${r.miss}장 생겼어요.`);
+$('nomiss').onclick=()=>aim(35,r=>`놓침은 ${r.missed}장이 됐지만, 헛경보가 ${r.falseAlarm}장 생겼어요.`);
+$('nofalse').onclick=()=>aim(75,r=>`헛경보는 ${r.falseAlarm}장이 됐지만, 놓친 사진이 ${r.missed}장 생겼어요.`);
 
 const HAT='#fff',GOLD='#ffd400';
 const TEST=[[SC[0],GOLD,'추락'],[SC[3],HAT,'안전'],[SC[3],GOLD,'안전'],[SC[0],HAT,'추락']];
