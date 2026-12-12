@@ -89,7 +89,7 @@ const SCENES=[
  line:'지금은 2025판이 최신이야. 새 판이 나오면 다시 확인하자!',
  draw:p=>{const f=seg(p,.2,.5),y=f<.5?'2021':'2025';return ground+at(330,260,1,`<g transform="scale(1 ${Math.max(.05,Math.abs(1-2*f))})"><rect x="-150" y="-150" width="300" height="300" rx="20" fill="#fff" stroke="${INK}" stroke-width="8"/><rect x="-150" y="-150" width="300" height="70" rx="20" fill="#c5221f"/>${word(0,40,y,90)}</g>`)+eyeBot(640,355,.9,-1)+mouthBot(820,355,.9,p>.55?chat(p):.2)+(p>.55?talk(720,110,'다시 보자!'):'');}},
 ];
-startMovie({ scenes: SCENES, voice: false });
+startMovie({ scenes: SCENES, voice: true });
 
 // ── 열 가지 카드: 공식 2025판 페이지를 쉬운 말로 옮겼다 ──
 const TEN=[
