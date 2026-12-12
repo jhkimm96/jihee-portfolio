@@ -129,7 +129,9 @@ function startMovie({ scenes, voice = false }) {
   }
 
   $('play').onclick = $('bigplay').onclick = togglePlay
-  $('stage').onclick = togglePlay // 그림을 누르면 멈춤↔재생. 장면을 넘기는 건 장면 번호와 진행 막대가 한다
+  // 그림을 누르면 멈춤↔재생. 장면을 넘기는 건 장면 번호와 진행 막대가 한다.
+  // 그림(svg)을 프레임마다 새로 그려서 누른 곳과 뗀 곳이 다른 요소가 되므로 click은 오지 않는다. 뗄 때(pointerup)를 쓴다.
+  $('stage').onpointerup = (event) => { if (event.button === 0) togglePlay() }
   $('seek').oninput = (event) => jumpTo(Number(event.target.value) / 1000 * total)
   ;[...$('chips').children].forEach((button, i) => { button.onclick = () => jumpTo(i * SCENE_SECONDS + (playing ? 0 : SCENE_SECONDS * 0.85)) })
   if (voice) $('sound').onclick = () => {
