@@ -128,8 +128,8 @@ function startMovie({ scenes, voice = false }) {
     drawFrame()
   }
 
-  $('play').onclick = $('bigplay').onclick = togglePlay
-  $('stage').onclick = () => playing ? jumpTo((Math.floor(time / SCENE_SECONDS) + 1) * SCENE_SECONDS) : togglePlay()
+  // 그림을 누르면 영상처럼 멈추고 다시 재생한다. 장면 넘기기는 아래 번호 단추로 한다.
+  $('play').onclick = $('bigplay').onclick = $('stage').onclick = togglePlay
   $('seek').oninput = (event) => jumpTo(Number(event.target.value) / 1000 * total)
   ;[...$('chips').children].forEach((button, i) => { button.onclick = () => jumpTo(i * SCENE_SECONDS + (playing ? 0 : SCENE_SECONDS * 0.85)) })
   if (voice) $('sound').onclick = () => {
