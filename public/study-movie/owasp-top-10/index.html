@@ -116,7 +116,7 @@ function showOrder(){
  markPressed($('orderNo'),orderIndex);markPressed($('guard'),checking?0:1);
  const no=orderIndex?18:17;$('orderUrl').textContent=`bread.shop/order/${no}   (로그인한 사람: 17번 손님)`;
  const got=$('orderGot');
- if(!orderIndex){got.className='got ok';got.textContent='내 주문이 보여요. 맞아요.';return;}
+ if(!orderIndex){got.className='got ok';got.textContent=checking?'내 주문이 보여요. 주인 확인도 통과했어요.':'내 주문이라 지금은 괜찮아 보여요. 하지만 확인이 꺼져 있어요. 18번을 눌러 보세요.';return;}
  got.className=checking?'got ok':'got bad';
  got.textContent=checking?'막혔어요: “18번은 당신 주문이 아니에요.”':'뚫렸어요! 18번 손님의 이름과 주소가 보여요. (접근 통제 실패)';
 }
@@ -130,7 +130,7 @@ function showSql(){
  const text=TYPED[typedIndex],weird=typedIndex===1;
  $('sql').textContent=separate?`SELECT * FROM 빵 WHERE 이름 = ?\n값: ${text}`:`SELECT * FROM 빵 WHERE 이름 = '${text}'`;
  const got=$('sqlGot');
- if(!weird){got.className='got ok';got.textContent='단팥빵 1개를 찾았어요.';return;}
+ if(!weird){got.className='got ok';got.textContent=separate?'단팥빵 1개를 찾았어요. 손님의 글은 값 자리에만 들어갔어요.':'단팥빵 1개를 찾았어요. 보통 글이라 티가 안 나요. 이상한 글을 넣어 보세요.';return;}
  got.className=separate?'got ok':'got bad';
  got.textContent=separate?'이름이 “단팥빵\' OR \'1\'=\'1”인 빵은 없어요. 0개. (안전)':'뚫렸어요! 뒤에 붙은 “또는 1=1”이 늘 참이라 창고의 빵이 전부 나와요. (주입)';
 }
