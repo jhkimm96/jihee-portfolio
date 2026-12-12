@@ -48,10 +48,11 @@
 
 <section class="band" style="background:var(--soft)"><div class="in">
 <h2>몇 점부터 “위험하다”고 할까?</h2>
-<p>사진 8장의 추락 점수예요. <b>기준을 움직여</b> 놓치는 것과 헛경보를 줄여 보세요.</p>
+<p>사진 8장의 추락 점수예요. <b>기준을 움직여</b> 보고, 아래 두 목표를 눌러 보세요.</p>
 <label for="cut">기준 <span id="cutv"></span></label><input id="cut" type="range" min="10" max="95" value="90">
 <div class="photos" id="photos"></div><div class="res" id="cutres" aria-live="polite"></div>
-<p class="one">기준이 높으면 놓치고, 낮으면 헛경보가 늘어요. 둘을 함께 본 점수가 F1이에요.</p>
+<div class="btns"><button id="nomiss">하나도 놓치기 싫어요</button><button id="nofalse">헛경보는 싫어요</button></div><p id="goalsay" aria-live="polite"></p>
+<p class="one">한쪽을 0으로 만들면 다른 쪽이 늘어요. 점수가 안 갈라지는 건 기준이 아니라 AI 실력 문제라서, AI를 더 좋게 만들어요. 놓침과 헛경보를 함께 본 점수가 F1이에요.</p>
 </div></section>
 
 <section class="band hero" id="study2"><div class="in">
@@ -157,8 +158,12 @@ function cut(){
  const t=+$('cut').value;$('cutv').textContent=t+'점';let hit=0,miss=0,false_=0;
  $('photos').innerHTML=PH.map(([v,y])=>{const p=v>=t;if(p&&y)hit++;if(!p&&y)miss++;if(p&&!y)false_++;const w=p?(y?'찾았다':'헛경보'):(y?'놓쳤다':'통과');return `<div class="ph ${p===!!y?'hit':'wrong'}"><strong>${v}점</strong>정답은 ${y?'추락':'안전'}<br><b>${w}</b></div>`;}).join('');
  $('cutres').innerHTML=`<span>찾음 <b>${hit}</b></span><span>놓침 <b>${miss}</b></span><span>헛경보 <b>${false_}</b></span><span>F1 <b>${(2*hit/(2*hit+miss+false_)||0).toFixed(2)}</b></span>`;
+ return {miss,false_};
 }
-$('cut').oninput=cut;cut();
+function aim(t,tell){$('cut').value=t;const r=cut();$('goalsay').textContent=tell(r);}
+$('cut').oninput=()=>{cut();$('goalsay').textContent='';};cut();
+$('nomiss').onclick=()=>aim(35,r=>`놓침은 ${r.miss}이 됐지만, 헛경보가 ${r.false_}개 생겼어요.`);
+$('nofalse').onclick=()=>aim(75,r=>`헛경보는 ${r.false_}이 됐지만, 놓친 사진이 ${r.miss}장 생겼어요.`);
 
 const HAT='#fff',GOLD='#ffd400';
 const TEST=[[SC[0],GOLD,'추락'],[SC[3],HAT,'안전'],[SC[3],GOLD,'안전'],[SC[0],HAT,'추락']];
