@@ -155,7 +155,8 @@ function fitFrameToPage() {
   // 틀 태그를 직접 고치면 사이트(React)가 처음 그린 화면과 달라져 오류가 나므로, 모양 규칙만 더한다.
   const heightRule = new frame.ownerDocument.defaultView.CSSStyleSheet()
   frame.ownerDocument.adoptedStyleSheets.push(heightRule)
-  new ResizeObserver(() => heightRule.replaceSync(`.prose-content .study-movie { height: ${document.body.offsetHeight}px }`)).observe(document.body)
+  // scroll-padding-top: 위 링크(눌러 보기·퀴즈)로 이동했을 때 제목이 사이트의 고정 머리글 밑에 가려지지 않게 한다.
+  new ResizeObserver(() => heightRule.replaceSync(`.prose-content .study-movie { height: ${document.body.offsetHeight}px } html { scroll-padding-top: 5rem }`)).observe(document.body)
   // 영상이 사이트 화면 한 장에 다 들어오도록, 틀 높이가 아닌 사이트 창 높이를 css에 알려 준다.
   const siteWindow = frame.ownerDocument.defaultView
   const tellScreenHeight = () => document.documentElement.style.setProperty('--screen-h', `${siteWindow.innerHeight}px`)
