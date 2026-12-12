@@ -43,7 +43,8 @@
 
 <section class="band" style="background:var(--soft)"><div class="in">
 <h2>몇 점부터 “위험하다”고 할까?</h2>
-<p>AI가 사진 8장에 위험 점수를 줬어요. <b>선을 움직여</b> 보세요. 선보다 점수가 높으면 AI는 <b>“위험해요!”</b>, 낮으면 <b>“안전해요”</b>라고 말해요.</p>
+<p>AI가 사진 8장에 <b>위험 점수</b>를 줬어요. 점수가 <b>선 이상이면 🔔 경보</b>가 울려요. <b>선을 움직여</b> 보세요.</p>
+<p>🔥는 사람이 미리 정해 둔 <b>진짜 위험</b>이에요. 불이 났는데 안 울리면 <b>놓침</b>, 불이 안 났는데 울리면 <b>헛경보</b>예요.</p>
 <label for="cut">선 <span id="cutv"></span></label><input id="cut" type="range" min="10" max="95" value="90">
 <div id="line" style="overflow-x:auto"></div><p id="linesay" aria-live="polite"></p>
 <p>목표를 눌러 보세요.</p>
@@ -153,14 +154,16 @@ const PH=[[92,1],[81,1],[74,0],[66,1],[58,1],[47,0],[35,1],[18,0]]; // [점수, 
 const X=v=>40+v*8.8;
 function cut(){
  const t=+$('cut').value,lineX=X(t);$('cutv').textContent=t+'점';let missed=0,falseAlarm=0;
+ const label=(y,text)=>`<text x="12" y="${y}" font-size="20" font-weight="600" fill="var(--ink)">${text}</text>`;
  const dots=PH.map(([v,danger])=>{
-  const wrong=(v>=t)!==!!danger;if(wrong){if(danger)missed++;else falseAlarm++;}
-  const x=X(v);
-  return `<circle cx="${x}" cy="110" r="27" fill="${danger?'var(--bad)':'var(--ok)'}" stroke="${wrong?'var(--ink)':'none'}" stroke-width="5"/><text x="${x}" y="116" text-anchor="middle" font-size="20" font-weight="600" fill="var(--bg)">${danger?'위험':'안전'}</text><text x="${x}" y="166" text-anchor="middle" font-size="20" fill="var(--ink)">${v}점</text>${wrong?`<text x="${x}" y="70" text-anchor="middle" font-size="40" font-weight="700" fill="var(--bad)">×</text>`:''}`;
+  const rings=v>=t,x=X(v),result=rings===!!danger?'✔':danger?'놓침':'헛경보';
+  if(result==='놓침')missed++;if(result==='헛경보')falseAlarm++;
+  const bad=result!=='✔';
+  return `<text x="${x}" y="52" text-anchor="middle" font-size="34">${danger?'🔥':''}</text><circle cx="${x}" cy="108" r="27" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="116" text-anchor="middle" font-size="22" font-weight="600" fill="var(--ink)">${v}</text><text x="${x}" y="184" text-anchor="middle" font-size="34" opacity="${rings?1:.35}">${rings?'🔔':'🔕'}</text><text x="${x}" y="234" text-anchor="middle" font-size="${bad?22:26}" font-weight="700" fill="${bad?'var(--bad)':'var(--ok)'}">${result}</text>`;
  }).join('');
- $('line').innerHTML=`<svg style="min-width:640px" viewBox="0 0 960 216" role="img" aria-label="점수 순서로 선 사진 8장. 선은 ${t}점"><rect x="0" y="0" width="${lineX}" height="216" fill="var(--ok)" opacity=".1"/><rect x="${lineX}" y="0" width="${960-lineX}" height="216" fill="var(--bad)" opacity=".1"/><text x="16" y="30" font-size="24" font-weight="600" fill="var(--ink)">← 안전해요</text><text x="944" y="30" text-anchor="end" font-size="24" font-weight="600" fill="var(--ink)">위험해요! →</text><line x1="${lineX}" x2="${lineX}" y1="40" y2="184" stroke="var(--ink)" stroke-width="4" stroke-dasharray="10 6"/>${dots}<text x="${lineX}" y="208" text-anchor="middle" font-size="20" fill="var(--ink)">선 ${t}점</text></svg>`;
+ $('line').innerHTML=`<svg style="min-width:640px" viewBox="0 0 960 250" role="img" aria-label="점수 순서로 선 사진 8장. 선은 ${t}점"><rect x="${lineX}" y="0" width="${960-lineX}" height="250" fill="var(--bad)" opacity=".1"/><line x1="${lineX}" x2="${lineX}" y1="76" y2="196" stroke="var(--ink)" stroke-width="4" stroke-dasharray="10 6"/>${label(52,'진짜 위험')}${label(116,'점수')}${label(184,'경보')}${label(234,'결과')}${dots}<text x="${lineX}" y="16" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ink)">선 ${t}점</text></svg>`;
  const box=$('line');box.scrollLeft=lineX/960*box.firstChild.clientWidth-box.clientWidth/2; // 좁은 화면에서 선이 늘 보이게 따라간다
- $('linesay').textContent=missed+falseAlarm===0?'AI가 8장을 모두 맞혔어요.':`틀린 사진 ${missed+falseAlarm}장 (×). 위험한데 안전이라 한 것(놓침) ${missed}장, 안전한데 위험이라 한 것(헛경보) ${falseAlarm}장이에요.`;
+ $('linesay').textContent=missed+falseAlarm===0?'경보가 8장 모두 맞았어요.':`틀린 사진 ${missed+falseAlarm}장. 불이 났는데 안 울린 것(놓침) ${missed}장, 불이 안 났는데 울린 것(헛경보) ${falseAlarm}장이에요.`;
  return {missed,falseAlarm};
 }
 function aim(t,tell){$('cut').value=t;$('goalsay').textContent=tell(cut());}
