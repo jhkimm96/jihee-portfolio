@@ -154,9 +154,15 @@ function fitFrameToPage() {
   const heightRule = new frame.ownerDocument.defaultView.CSSStyleSheet()
   frame.ownerDocument.adoptedStyleSheets.push(heightRule)
   new ResizeObserver(() => heightRule.replaceSync(`.prose-content .study-movie { height: ${document.body.offsetHeight}px }`)).observe(document.body)
+  // 영상이 사이트 화면 한 장에 다 들어오도록, 틀 높이가 아닌 사이트 창 높이를 css에 알려 준다.
+  const siteWindow = frame.ownerDocument.defaultView
+  const tellScreenHeight = () => document.documentElement.style.setProperty('--screen-h', `${siteWindow.innerHeight}px`)
+  tellScreenHeight()
+  siteWindow.addEventListener('resize', tellScreenHeight)
   addEventListener('pagehide', () => {
     const { adoptedStyleSheets } = frame.ownerDocument
     adoptedStyleSheets.splice(adoptedStyleSheets.indexOf(heightRule), 1)
+    siteWindow.removeEventListener('resize', tellScreenHeight)
   })
   // 화면 높이를 기준으로 그림을 줄이면 틀 높이와 서로 물려 계속 바뀐다.
   document.documentElement.classList.add('framed')

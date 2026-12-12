@@ -55,4 +55,6 @@ svg text{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
 .framed .band{padding-inline:clamp(16px,4vw,40px)}
 @media(max-width:700px){#bigplay{font-size:22px;padding:14px 24px}}
 .framed #stage svg{max-height:none}
+/* 그림(16:9)과 자막·버튼이 사이트 창 한 장에 다 보이게 폭을 줄인다. 350px = 자막+위아래 여백 */
+.framed .screen{width:clamp(300px,calc((var(--screen-h,900px) - 350px) * 16 / 9),100%);margin-inline:auto}
 .framed .head h1{display:none}
