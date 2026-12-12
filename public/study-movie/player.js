@@ -129,7 +129,7 @@ function startMovie({ scenes, voice = false }) {
   }
 
   $('play').onclick = $('bigplay').onclick = togglePlay
-  $('stage').onclick = () => playing ? jumpTo((Math.floor(time / SCENE_SECONDS) + 1) * SCENE_SECONDS) : togglePlay()
+  $('stage').onclick = togglePlay // 그림을 누르면 멈춤↔재생. 장면을 넘기는 건 장면 번호와 진행 막대가 한다
   $('seek').oninput = (event) => jumpTo(Number(event.target.value) / 1000 * total)
   ;[...$('chips').children].forEach((button, i) => { button.onclick = () => jumpTo(i * SCENE_SECONDS + (playing ? 0 : SCENE_SECONDS * 0.85)) })
   if (voice) $('sound').onclick = () => {
