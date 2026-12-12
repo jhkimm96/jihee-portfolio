@@ -289,8 +289,9 @@ describe('qualityFrontmatterSchema', () => {
     expect(qualityFrontmatterSchema.safeParse(data).success).toBe(false)
   })
 
-  it('exposes the current 14 quality categories', () => {
-    expect(QUALITY_CATEGORIES).toHaveLength(14)
+  it('exposes the current 16 quality categories', () => {
+    expect(QUALITY_CATEGORIES).toHaveLength(16)
+    expect(QUALITY_CATEGORIES[15]).toBe('folder-structure')
     expect(QUALITY_CATEGORIES[0]).toBe('controller-thin')
     expect(QUALITY_CATEGORIES[10]).toBe('service-boundary')
     expect(QUALITY_CATEGORIES[13]).toBe('cohesion-coupling')

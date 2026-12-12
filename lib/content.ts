@@ -292,7 +292,9 @@ export const QUALITY_CATEGORIES = [
   'service-boundary',
   'value-object-design',
   'polymorphism-opportunity',
-  'cohesion-coupling'
+  'cohesion-coupling',
+  'security',
+  'folder-structure'
 ] as const
 
 export type QualityCategory = (typeof QUALITY_CATEGORIES)[number]
@@ -311,7 +313,9 @@ export const QUALITY_CATEGORY_DESCRIPTIONS: Record<QualityCategory, string> = {
   'service-boundary': '서비스 경계 위반 — 타 서비스 DB 직접 접근·도메인 로직 중복·과도한 동기 호출 체인',
   'value-object-design': '문자열·원시값·긴 포지셔널 인자 대신 값객체/enum으로 도메인 제약을 표현하는지',
   'polymorphism-opportunity': '반복되는 타입 분기나 switch를 다형성/전략으로 모을 필요가 있는지',
-  'cohesion-coupling': '한 클래스나 모듈이 여러 변경 이유를 떠안아 응집도와 결합도 문제가 생기는지'
+  'cohesion-coupling': '한 클래스나 모듈이 여러 변경 이유를 떠안아 응집도와 결합도 문제가 생기는지',
+  security: '보안 — 검사 없이 쓰는 외부 입력, 빠진 권한 확인, 노출된 비밀값·개인정보, 안전하지 않은 기본 설정',
+  'folder-structure': '폴더 이름만 보고 내용을 알 수 있는지, 하는 일이 다른 파일이 한 폴더에 섞여 쌓이지 않았는지'
 }
 
 export type QualityFinding = {
