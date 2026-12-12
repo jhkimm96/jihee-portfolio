@@ -149,7 +149,7 @@ export const studyReadingOrder: Record<string, string[]> = {
     'job-step-and-restart-identity'
   ],
   ai: ['recipe-and-restaurant-ai-tools', 'ai-finds-danger'],
-  security: ['owasp-top-10', 'cwe-top-25']
+  security: ['owasp-top-10', 'cwe-top-25', 'korea-public-secure-coding']
 }
 
 export function orderStudyPosts<T extends { slug: string }>(posts: T[], category: string): T[] {

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공공기관 사이트는 무엇을 더 지켜야 할까? 소프트웨어 개발보안 가이드</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="../player.css" rel="stylesheet">
+<style>
+.weak{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+.weak button{min-height:56px;font-size:15px;line-height:1.25}
+.tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tags div{border-radius:12px;padding:14px;background:#fff;border:2px solid var(--line,#d8d2c4)}
+.tags b{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
+.tags span{font-size:20px;font-weight:600}
+.got{font-size:20px;font-weight:600;margin-top:12px}.got.bad{color:var(--bad)}.got.ok{color:var(--ok)}
+.why{margin-top:6px}
+@media(max-width:700px){.weak{grid-template-columns:repeat(2,minmax(0,1fr))}.tags{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+
+<section class="band hero" id="movie"><div class="in">
+<div class="head"><h1>공공기관 사이트는 무엇을 더 지켜야 할까?</h1><nav><a href="#try">눌러 보기</a><a href="#quiz">퀴즈</a></nav></div>
+<div id="player"></div>
+</div></section>
+
+<section class="band" id="try"><div class="in">
+<h2>이 사업도 꼭 지켜야 할까?</h2>
+<p>예시 사업 네 개예요. 하나를 골라 <b>소프트웨어 개발보안이 의무인지</b> 보세요.</p>
+<div class="btns" id="job" aria-label="예시 사업"></div>
+<p class="got" id="jobGot" aria-live="polite"></p>
+<p class="why" id="jobWhy"></p>
+<p class="one">감리를 받아야 하는 공공 사업이면 약점 목록(별표 3)을 지우는 게 의무예요. 사 온 프로그램은 빠져요.</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="in">
+<h2>같은 약점, 이름표 세 개</h2>
+<p>공공 지침의 약점 하나를 누르면 OWASP Top 10과 CWE Top 25에서 부르는 이름이 나와요.</p>
+<div class="weak" id="weak" aria-label="공공 지침의 약점"></div>
+<div class="tags" id="tags" aria-live="polite"></div>
+<p class="one">목록은 셋이지만 가리키는 구멍은 같아요. 하나를 막으면 세 목록에서 함께 지워져요.</p>
+</div></section>
+
+<section class="band" id="quiz"><div class="in"><h2>스스로 확인하기</h2><div id="qs" style="margin-top:16px"></div><p id="score" aria-live="polite" class="one"></p></div></section>
+
+<script src="../player.js"></script>
+<script>
+// ── 이 편의 그림: 구청, 지침 책, 약점 상자, 설계도, 입력칸, 이름표 괴물, 감리 도장 ──
+const ground=`<rect y="470" width="960" height="70" fill="#d8d2c4"/>`;
+const office=(x,y,s=1)=>at(x,y,s,`<path d="M-170 -150L0 -230L170 -150z" fill="#8a6d4b" stroke="${INK}" stroke-width="6"/><rect x="-160" y="-150" width="320" height="260" fill="#f3e6c8" stroke="${INK}" stroke-width="6"/>${[-110,-40,30,100].map(c=>`<rect x="${c}" y="-120" width="14" height="200" fill="#d8c7a3"/>`).join('')}<rect x="-40" y="30" width="80" height="80" fill="#a8692f" stroke="${INK}" stroke-width="5"/>`+word(0,-160,'구청',50));
+const paper=(x,y,s,txt)=>at(x,y,s,`<rect x="-110" y="-70" width="220" height="140" rx="10" fill="#fff" stroke="${INK}" stroke-width="6"/>`+word(0,18,txt,46));
+const book=(x,y,open)=>{const w=200*open;return at(x,y,1,`<rect x="${-20-w}" y="-140" width="${20+w}" height="260" rx="8" fill="#fff" stroke="${INK}" stroke-width="6"/><rect x="0" y="-140" width="220" height="260" rx="8" fill="#0b57d0" stroke="${INK}" stroke-width="6"/><path d="M0 -140V120" stroke="${INK}" stroke-width="6"/>`+word(110,0,'지침',56,'#fff'));};
+const KINDS=[17,16,2,3,5,4,2];
+const COLORS=['#ff6b5b','#ffb000','#2f7d32','#0b57d0','#8e44ad','#00897b','#6d4c41'];
+const blob=(x,y,s=1)=>at(x,y,s,`<ellipse cy="104" rx="90" ry="12" fill="${INK}" opacity=".18"/><path d="M-90 100Q-110 -40 -40 -90Q0 -120 40 -90Q110 -40 90 100z" fill="#7b5ea7" stroke="${INK}" stroke-width="6"/><circle cx="-30" cy="-30" r="16" fill="#fff"/><circle cx="30" cy="-30" r="16" fill="#fff"/><circle cx="-26" cy="-28" r="7" fill="${INK}"/><circle cx="34" cy="-28" r="7" fill="${INK}"/><path d="M-30 20q30 22 60 0" stroke="${INK}" stroke-width="6" fill="none"/>`);
+const tag=(x,y,s,txt,color)=>at(x,y,s,`<path d="M-150 -40H130L160 0L130 40H-150z" fill="${color}" stroke="${INK}" stroke-width="6"/>`+word(-5,16,txt,46,'#fff'));
+
+const SCENES=[
+{title:'구청 사이트 주문',
+ line:'구청에서 민원 사이트를 만들어 달래! 공공 일이야.',
+ draw:p=>{const f=seg(p,.15,.55);return ground+office(250,360,1)+paper(250+f*270,160-f*30,f>0?.9:0,'민원 사이트')+eyeBot(650,355,.9,-1)+mouthBot(820,355,.9,p>.6?chat(p):.2)+(p>.6?talk(800,120,'공공 일!',-1):'');}},
+{title:'공공은 숙제가 있어',
+ line:'나라 지침에 "보안약점 없이 만들라"고 적혀 있어.',
+ draw:p=>{const o=seg(p,.1,.45);return ground+book(400,260,o)+(o>.9?at(290,250,pop(p,.5),word(0,0,'약점',52,'#c5221f')+word(0,60,'없이',52,'#c5221f')):'')+eyeBot(800,355,.95,-1);}},
+{title:'지울 약점 49개',
+ line:'만들 때 지울 약점이 49개, 일곱 묶음이야.',
+ draw:p=>{let sum=0,boxes='';KINDS.forEach((n,k)=>{const q=seg(p,.08+k*.09,.16+k*.09);if(q>0)sum+=Math.round(n*q);const h=n*14*q;boxes+=`<rect x="${70+k*90}" y="${470-h}" width="74" height="${h}" rx="8" fill="${COLORS[k]}" stroke="${INK}" stroke-width="5"/>`;});return ground+boxes+word(800,160,sum+'개',90)+mouthBot(820,355,.85,p>.75?chat(p):.2);}},
+{title:'설계 때 20개',
+ line:'코드 짜기 전, 설계에서 챙길 것도 20개야.',
+ draw:p=>{let grid='',checks='';for(let i=1;i<6;i++)grid+=`<path d="M${80+i*90} 80V440M80 ${80+i*60}H620" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>`;let n=0;for(let k=0;k<20;k++){const q=pop(p,.1+k*.035);if(q>0){n++;checks+=at(130+(k%5)*110,130+Math.floor(k/5)*85,q*.8,`<circle r="30" fill="#ffd400"/><path d="M-14 0l9 10 18-20" stroke="${INK}" stroke-width="7" fill="none"/>`);}}return ground+`<rect x="80" y="80" width="540" height="360" rx="12" fill="#1d4e89" stroke="${INK}" stroke-width="6"/>`+grid+checks+word(790,170,n+'개',90)+eyeBot(790,355,.9,-1);}},
+{title:'문 앞 검사 실패',
+ line:'입력칸에 이상한 글자 넣었더니 남의 기록이 나와!',
+ draw:p=>{const t="' OR 1=1",n=Math.round(t.length*seg(p,.08,.4)),o=seg(p,.5,.7);let rec='';for(let k=0;k<6;k++){const q=seg(p,.55+k*.05,.7+k*.05);rec+=`<rect x="${600+(k%3)*95}" y="${300-Math.floor(k/3)*90-q*30}" width="80" height="70" rx="8" fill="#fff" stroke="${INK}" stroke-width="4" opacity="${q}"/>`;}return ground+`<rect x="60" y="110" width="440" height="90" rx="45" fill="#fff" stroke="${INK}" stroke-width="6"/><text x="100" y="172" font-size="46" fill="#c5221f" style="font-family:ui-monospace,Consolas,monospace">${t.slice(0,n).replace(/'/g,'&#39;')}</text>`+mouthBot(260,355,.9,n>0&&p<.45?chat(p):.6)+`<rect x="580" y="170" width="320" height="230" rx="14" fill="#a8692f" stroke="${INK}" stroke-width="6" opacity="${.25+.75*(1-o)}"/>`+rec+(o>.8?word(740,440,'남의 기록',50,'#c5221f'):'');}},
+{title:'이름표만 달라',
+ line:'SQL 삽입은 OWASP 주입, CWE-89와 같은 녀석이야.',
+ draw:p=>{const L=[['SQL 삽입','#0b57d0'],['OWASP 주입','#c5221f'],['CWE-89','#2f7d32']];const i=p<.36?0:p<.66?1:2,start=[.05,.36,.66][i];return ground+blob(330,360,1.1)+tag(330,140,pop(p,start),L[i][0],L[i][1])+eyeBot(760,355,.95,-1)+(p>.8?talk(740,120,'같은 녀석!',-1):'');}},
+{title:'감리가 확인해',
+ line:'다 만들면 감리 회사가 약점을 지웠는지 검사해.',
+ draw:p=>{const m=seg(p,.1,.6);let boxes='';KINDS.forEach((n,k)=>{boxes+=`<rect x="${70+k*70}" y="${470-n*9}" width="58" height="${n*9}" rx="6" fill="${COLORS[k]}" stroke="${INK}" stroke-width="4" opacity="${p>.65?.35:1}"/>`;});return ground+boxes+at(110+m*380,230,1,`<circle r="56" fill="#fff" fill-opacity=".5" stroke="${INK}" stroke-width="10"/><path d="M40 40L90 90" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>`)+eyeBot(790,355,.95,-1)+sign(330,170,pop(p,.68)*.8,'통과');}},
+{title:'정리',
+ line:'공공이면 49개부터! 법 해석은 담당 기관에 물어봐.',
+ draw:p=>ground+eyeBot(340,355,1,1)+mouthBot(620,355,1,p>.5?chat(p):.2)+sign(480,140,pop(p,.1)*.85,'49개!')+(p>.5?talk(790,150,'기관에 물어봐',-1):'')},
+];
+startMovie({ scenes: SCENES, voice: false });
+
+// ── 이 사업도 의무일까: 예시 사업이며, 근거는 지침 제50조와 전자정부법 시행령 제71조① ──
+const JOBS=[
+['민원 사이트 (예시: 3억 원)','의무예요','국민이 쓰는 민원 서비스라 감리 대상이에요(전자정부법 시행령 제71조①1호). 감리 대상 사업은 별표 3 약점을 지워야 해요(지침 제50조①).',true],
+['내부 업무 시스템 (예시: 6억 원)','의무예요','사업비 5억 원 이상인 구축 사업이라 감리 대상이에요(시행령 제71조①2호).',true],
+['내부 작은 도구 (예시: 3천만 원)','보통은 의무가 아니에요','대국민 서비스도 아니고 5억 원 미만이에요. 그래도 기관이 원하면 적용할 수 있고, 기관장이 감리가 필요하다고 보면 대상이 돼요(시행령 제71조①3호).',false],
+['사 온 프로그램 설치','빠져요','상용 소프트웨어는 개발보안 적용에서 제외돼요(지침 제50조③). 우리가 새로 짜거나 고친 부분만 봐요.',false],
+];
+function showJob(i){markPressed($('job'),i);const [,res,why,must]=JOBS[i];const g=$('jobGot');g.className=must?'got bad':'got ok';g.textContent=res;$('jobWhy').textContent=why;}
+makeButtons($('job'),JOBS.map(j=>j[0]),showJob);showJob(0);
+
+// ── 이름표 세 개: 별표 3 이름 / OWASP Top 10 2025 매핑 / CWE Top 25 2025 순위 ──
+const WEAK=[
+['SQL 삽입','입력데이터 검증 및 표현','A05 주입','CWE-89 (2위)'],
+['크로스사이트 스크립트','입력데이터 검증 및 표현','A05 주입','CWE-79 (1위)'],
+['경로 조작 및 자원 삽입','입력데이터 검증 및 표현','A01 접근 통제 실패','CWE-22 (6위)'],
+['크로스사이트 요청위조','입력데이터 검증 및 표현','A01 접근 통제 실패','CWE-352 (3위)'],
+['위험한 형식 파일 업로드','입력데이터 검증 및 표현','A06 안전하지 않은 설계','CWE-434 (12위)'],
+['하드코드된 중요정보','보안기능','A07 인증 실패','CWE-798 (Top 25 밖)'],
+['오류 메시지 정보노출','에러처리','A10 예외 상황 처리 실수','CWE-209 (Top 25 밖)'],
+['신뢰할 수 없는 데이터의 역직렬화','코드오류','A08 무결성 실패','CWE-502 (15위)'],
+];
+function showWeak(i){markPressed($('weak'),i);const [,kind,owasp,cwe]=WEAK[i];$('tags').innerHTML=`<div><b>공공 지침 묶음</b><span>${kind}</span></div><div><b>OWASP Top 10 2025</b><span>${owasp}</span></div><div><b>CWE Top 25 2025</b><span>${cwe}</span></div>`;}
+makeButtons($('weak'),WEAK.map(w=>w[0]),showWeak);showWeak(0);
+
+makeQuiz([
+{ask:'공공 지침이 정한 구현 단계 약점은 몇 개일까요?',choices:['10개','25개','49개'],answer:2,why:'별표 3의 구현 단계 약점은 일곱 묶음, 모두 49개예요. 10개는 OWASP, 25개는 CWE 목록이에요.'},
+{ask:'공공 지침의 "SQL 삽입"과 같은 약점을 CWE에서는 무엇이라 부를까요?',choices:['CWE-79','CWE-89','CWE-22'],answer:1,why:'SQL 삽입은 CWE-89예요. CWE-79는 크로스사이트 스크립트, CWE-22는 경로 조작이에요.'},
+{ask:'구청이 사 온 상용 프로그램도 개발보안 대상일까요?',choices:['네, 모두 대상이에요','아니요, 상용 소프트웨어는 빠져요'],answer:1,why:'지침 제50조③이 상용 소프트웨어를 제외해요. 새로 만들거나 고친 부분이 대상이에요.'},
+{ask:'「소프트웨어 개발보안 가이드」 책 자체도 꼭 지켜야 하는 규칙일까요?',choices:['네, 가이드 문장 하나하나가 의무예요','아니요, 의무는 별표 3이고 가이드는 참고하는 책이에요'],answer:1,why:'지침 제51조는 가이드를 "참고할 수 있다"고 적어요. 꼭 지울 목록은 별표 3이고, 가이드는 그걸 지우는 방법을 알려 줘요.'},
+{ask:'가이드대로 만들었으면 법적으로 다 끝난 걸까요?',choices:['네, 끝이에요','아니요, 감리 검사와 발주기관 확인이 남아요'],answer:1,why:'감리 회사가 약점을 지웠는지 검사해요(지침 제53조). 이 글은 법률 자문이 아니니, 실제 사업은 발주기관에 확인해요.'},
+]);
+</script></body></html>
