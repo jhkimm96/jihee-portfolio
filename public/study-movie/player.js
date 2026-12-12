@@ -128,8 +128,10 @@ function startMovie({ scenes, voice = false }) {
     drawFrame()
   }
 
-  // 그림을 누르면 영상처럼 멈추고 다시 재생한다. 장면 넘기기는 아래 번호 단추로 한다.
-  $('play').onclick = $('bigplay').onclick = $('stage').onclick = togglePlay
+  $('play').onclick = $('bigplay').onclick = togglePlay
+  // 그림을 누르면 멈춤↔재생. 장면을 넘기는 건 장면 번호와 진행 막대가 한다.
+  // 그림(svg)을 프레임마다 새로 그려서 누른 곳과 뗀 곳이 다른 요소가 되므로 click은 오지 않는다. 뗄 때(pointerup)를 쓴다.
+  $('stage').onpointerup = (event) => { if (event.button === 0) togglePlay() }
   $('seek').oninput = (event) => jumpTo(Number(event.target.value) / 1000 * total)
   ;[...$('chips').children].forEach((button, i) => { button.onclick = () => jumpTo(i * SCENE_SECONDS + (playing ? 0 : SCENE_SECONDS * 0.85)) })
   if (voice) $('sound').onclick = () => {
@@ -153,7 +155,8 @@ function fitFrameToPage() {
   // 틀 태그를 직접 고치면 사이트(React)가 처음 그린 화면과 달라져 오류가 나므로, 모양 규칙만 더한다.
   const heightRule = new frame.ownerDocument.defaultView.CSSStyleSheet()
   frame.ownerDocument.adoptedStyleSheets.push(heightRule)
-  new ResizeObserver(() => heightRule.replaceSync(`.prose-content .study-movie { height: ${document.body.offsetHeight}px }`)).observe(document.body)
+  // scroll-padding-top: 위 링크(눌러 보기·퀴즈)로 이동했을 때 제목이 사이트의 고정 머리글 밑에 가려지지 않게 한다.
+  new ResizeObserver(() => heightRule.replaceSync(`.prose-content .study-movie { height: ${document.body.offsetHeight}px } html { scroll-padding-top: 5rem }`)).observe(document.body)
   // 영상이 사이트 화면 한 장에 다 들어오도록, 틀 높이가 아닌 사이트 창 높이를 css에 알려 준다.
   const siteWindow = frame.ownerDocument.defaultView
   const tellScreenHeight = () => document.documentElement.style.setProperty('--screen-h', `${siteWindow.innerHeight}px`)
