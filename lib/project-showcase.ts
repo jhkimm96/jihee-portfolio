@@ -138,6 +138,13 @@ export const projectShowcases: Record<string, ProjectShowcase> = {
       { src: '/shelter-survival/images/monster.png', label: '밤에 나온 괴물 막기' }
     ]
   },
+  'ai-mmorpg-world': {
+    cover: { images: ['/ai-mmorpg-world/images/cover.png'] },
+    media: [
+      { src: '/ai-mmorpg-world/images/rabbit.png', label: '주민 후보 / 섬에서 만난 토끼', description: '쉼터 서바이벌에 쓰는 그림입니다. 이 게임의 실제 화면은 아직 없습니다.' },
+      { src: '/ai-mmorpg-world/images/deer.png', label: '주민 후보 / 섬에서 만난 사슴', description: '쉼터 서바이벌에 쓰는 그림입니다. 이 게임의 실제 화면은 아직 없습니다.' }
+    ]
+  },
   'zone-survival': {
     cover: { images: ['/zone-survival/images/cover.png'] },
     media: [
